@@ -23,9 +23,19 @@ import javax.inject.Named;
 import javax.inject.Provider;
 import javax.inject.Singleton;
 
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.Collections;
+
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.reporting.MavenReportException;
 import org.apache.maven.toolchain.ToolchainManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Service for executing CPD.
@@ -33,6 +43,7 @@ import org.apache.maven.toolchain.ToolchainManager;
 @Named
 @Singleton
 public class CpdServiceExecutor extends ServiceExecutor {
+    private static final Logger LOG = LoggerFactory.getLogger(CpdServiceExecutor.class);
 
     @Inject
     public CpdServiceExecutor(ToolchainManager toolchainManager, Provider<MavenSession> sessionProvider) {
@@ -40,6 +51,10 @@ public class CpdServiceExecutor extends ServiceExecutor {
     }
 
     public CpdResult execute(CpdRequest request) throws MavenReportException {
+        if (request.getFiles().isEmpty()) {
+            LOG.info("No files found to process. Skipping CPD execution.");
+            return createEmptyCpdResult(request);
+        }
 
         ClassLoader origLoader = Thread.currentThread().getContextClassLoader();
         try {
@@ -54,6 +69,25 @@ public class CpdServiceExecutor extends ServiceExecutor {
             return executor.run();
         } finally {
             Thread.currentThread().setContextClassLoader(origLoader);
+        }
+    }
+
+    private CpdResult createEmptyCpdResult(CpdRequest request) throws MavenReportException {
+        try {
+            Path cpdXml = Paths.get(request.getTargetDirectory(), "cpd.xml");
+            Files.createDirectories(cpdXml.getParent());
+            Files.write(
+                    cpdXml,
+                    Collections.singletonList("<pmd-cpd></pmd-cpd>"),
+                    Charset.forName(request.getOutputEncoding()));
+            if (request.isIncludeXmlInReports()) {
+                Path reportCpdXml = Paths.get(request.getReportOutputDirectory(), "cpd.xml");
+                Files.createDirectories(reportCpdXml.getParent());
+                Files.copy(cpdXml, reportCpdXml, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return new CpdResult(cpdXml.toFile(), request.getOutputEncoding());
+        } catch (IOException e) {
+            throw new MavenReportException("Couldn't create empty cpd.xml file", e);
         }
     }
 }
