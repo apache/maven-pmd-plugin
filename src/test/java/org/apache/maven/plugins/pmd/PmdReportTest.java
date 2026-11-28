@@ -655,15 +655,12 @@ public class PmdReportTest {
     /**
      * Verify the correct working of the locationTemp method.
      */
-    @Basedir("/unit/default-configuration")
-    @InjectMojo(goal = "pmd", pom = "default-configuration-plugin-config.xml")
-    @MojoParameter(name = "siteDirectory", value = "src/site")
     @Test
-    public void testLocationTemp(PmdReport mojo) {
+    public void testLocationTemp() {
 
         assertEquals(
                 "001-export_format_pmd_language_java_name_some_2520name.xml",
-                mojo.getLocationTemp(
+                PmdRequestSupport.getLocationTemp(
                         "http://nemo.sonarsource.org/sonar/profiles/export?format=pmd&language=java&name=some%2520name",
                         1),
                 "locationTemp is not correctly encoding filename");

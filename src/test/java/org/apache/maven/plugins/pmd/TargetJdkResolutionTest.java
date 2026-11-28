@@ -27,22 +27,22 @@ class TargetJdkResolutionTest {
 
     @Test
     void explicitTargetJdkWins() {
-        assertEquals("11", PmdReport.resolveTargetJdk("11", "17", "1.8"));
+        assertEquals("11", PmdRequestSupport.resolveTargetJdk("11", "17", "1.8"));
     }
 
     @Test
     void releaseIsUsedBeforeSource() {
-        assertEquals("17", PmdReport.resolveTargetJdk(null, "17", "1.8"));
+        assertEquals("17", PmdRequestSupport.resolveTargetJdk(null, "17", "1.8"));
     }
 
     @Test
     void sourceIsUsedWithoutRelease() {
-        assertEquals("1.8", PmdReport.resolveTargetJdk(null, null, "1.8"));
-        assertEquals("1.8", PmdReport.resolveTargetJdk(" ", "", "1.8"));
+        assertEquals("1.8", PmdRequestSupport.resolveTargetJdk(null, null, "1.8"));
+        assertEquals("1.8", PmdRequestSupport.resolveTargetJdk(" ", "", "1.8"));
     }
 
     @Test
     void nothingSetGivesNull() {
-        assertNull(PmdReport.resolveTargetJdk(null, null, null));
+        assertNull(PmdRequestSupport.resolveTargetJdk(null, null, null));
     }
 }

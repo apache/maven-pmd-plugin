@@ -18,18 +18,26 @@
  */
 package org.apache.maven.plugins.pmd;
 
-import org.apache.maven.plugins.annotations.Execute;
+import javax.inject.Inject;
+
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.pmd.exec.CpdServiceExecutor;
 
 /**
- * Fail the build in an <b>aggregator</b> project if there were any CPD violations in the source code.
+ * Executes CPD in an <b>aggregator</b> project and fails the build if there were any CPD violations
+ * in the source code. The XML result file {@code cpd.xml} is always created, no HTML report is created.
  *
  * @since 3.15.0
  */
 @Mojo(name = "aggregate-cpd-check", defaultPhase = LifecyclePhase.VERIFY, threadSafe = true, aggregator = true)
-@Execute(goal = "aggregate-cpd")
 public class AggregatorCpdViolationCheckMojo extends CpdViolationCheckMojo {
+
+    @Inject
+    public AggregatorCpdViolationCheckMojo(CpdServiceExecutor serviceExecutor) {
+        super(serviceExecutor);
+    }
+
     @Override
     protected boolean isAggregator() {
         return true;

@@ -57,10 +57,10 @@ This plugin has the following goals:
 - [pmd:aggregate-pmd-no-fork](./aggregate-pmd-no-fork-mojo.html) creates a PMD site report in an **aggregator** project without forking the `test-compile` phase again.
 - [pmd:cpd](./cpd-mojo.html) creates a report for PMD's Copy/Paste Detector (CPD) tool. It can also generate a cpd results file in any of these formats: xml, csv or txt.
 - [pmd:aggregate-cpd](./aggregate-cpd-mojo.html) creates a report for PMD's Copy/Paste Detector (CPD) tool in an **aggregator** project. It can also generate a cpd results file in any of these formats: xml, csv or txt.
-- [pmd:check](./check-mojo.html) fails the build if there were any PMD violations in the source code. This goal invokes automatically `pmd:pmd` prior to executing itself.
-- [pmd:aggregate-pmd-check](./aggregate-pmd-check-mojo.html) fails the build in an **aggregator** project if there were any PMD violations in the source code. This goal invokes automatically `pmd:aggregate-pmd` prior to executing itself.
-- [pmd:cpd-check](./cpd-check-mojo.html) fails the build if there were any CPD violations in the source code. This goal invokes automatically `pmd:cpd` prior to executing itself.
-- [pmd:aggregate-cpd-check](./aggregate-cpd-check-mojo.html) fails the build in an **aggregator** project if there were any CPD violations in the source code. This goal invokes automatically `pmd:aggregate-cpd` prior to executing itself.
+- [pmd:check](./check-mojo.html) executes PMD and fails the build if there were any PMD violations in the source code. The XML result file `pmd.xml` is always created, but no HTML report.
+- [pmd:aggregate-pmd-check](./aggregate-pmd-check-mojo.html) executes PMD in an **aggregator** project and fails the build if there were any PMD violations in the source code. The XML result file `pmd.xml` is always created, but no HTML report. This goal forks the `test-compile` phase prior to executing itself.
+- [pmd:cpd-check](./cpd-check-mojo.html) executes CPD and fails the build if there were any CPD violations in the source code. The XML result file `cpd.xml` is always created, but no HTML report.
+- [pmd:aggregate-cpd-check](./aggregate-cpd-check-mojo.html) executes CPD in an **aggregator** project and fails the build if there were any CPD violations in the source code. The XML result file `cpd.xml` is always created, but no HTML report.
 
 Usage
 -----
@@ -74,6 +74,7 @@ Upgrading Notes
 
 #[[### 3.29.0]]#
 
+- Starting with Maven PMD Plugin 3.29.0, the check goals (`check`, `cpd-check`, `aggregate-pmd-check`, `aggregate-cpd-check`) execute PMD/CPD themselves and don't fork the report goals (`pmd`, `cpd`, `aggregate-pmd`, `aggregate-cpd`) anymore. They always create the XML result files (`pmd.xml`, `cpd.xml`) in `targetDirectory`, which can be consumed by other tools, but no HTML reports anymore. The HTML reports are only created by the report goals, e.g. during site generation. If you configured PMD/CPD only for the report goals, make sure the configuration is also available to the check goals, e.g. by configuring it on plugin level. See [Usage](./usage.html).
 - Starting with Maven PMD Plugin 3.29.0, the plugin automatically uses the value of `targetJdk` to resolve the Java platform classes via a matching toolchain. For [type resolution](pmd-mojo.html#typeResolution), PMD reads the class files of both dependencies and the Java platform. If the wrong Java platform is selected, this might result in false positive and/or false negative violations. It is therefore important to have a toolchain configured with a version matching targetJdk. See [Target JDK and Toolchains](./examples/targetJdk.html).
 
 #[[### 3.22.0]]#
