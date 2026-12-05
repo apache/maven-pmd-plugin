@@ -57,6 +57,8 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
      * available renderers. XML is produced in any case.
      * <p>
      * Note: The format "html" is not supported by this goal. The HTML report is only created by the report goals.
+     *
+     * @since 3.29.0
      */
     @Parameter(property = "format", defaultValue = "xml")
     protected String format = "xml";
@@ -68,7 +70,7 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
      * directories, use the parameter <code>excludeRoots</code> instead.
      * If a file matches both includes and excludes, it is excluded.
      *
-     * @since 2.2
+     * @since 3.29.0
      */
     @Parameter
     private List<String> excludes;
@@ -77,7 +79,7 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
      * A list of files to check. Can contain Ant-style wildcards and double wildcards. Defaults to
      * **\/*.java. If a file matches both includes and excludes, it is excluded.
      *
-     * @since 2.2
+     * @since 3.29.0
      */
     @Parameter
     private List<String> includes;
@@ -86,7 +88,7 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
      * Specifies the location of the source directories to be used for PMD.
      * Defaults to <code>project.compileSourceRoots</code>.
      *
-     * @since 3.7
+     * @since 3.29.0
      */
     @Parameter(defaultValue = "${project.compileSourceRoots}")
     private List<String> compileSourceRoots;
@@ -95,7 +97,7 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
      * The directories containing the test-sources to be used for PMD.
      * Defaults to <code>project.testCompileSourceRoots</code>
      *
-     * @since 3.7
+     * @since 3.29.0
      */
     @Parameter(defaultValue = "${project.testCompileSourceRoots}")
     private List<String> testSourceRoots;
@@ -103,7 +105,7 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
     /**
      * The project source directories that should be excluded.
      *
-     * @since 2.2
+     * @since 3.29.0
      */
     @Parameter
     private File[] excludeRoots;
@@ -111,7 +113,7 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
     /**
      * Run PMD on the tests as well.
      *
-     * @since 2.2
+     * @since 3.29.0
      */
     @Parameter(defaultValue = "false")
     protected boolean includeTests;
@@ -162,19 +164,23 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
      *
      * <strong>note:</strong> requires at least Maven 3.3.1.
      *
-     * @since 3.14.0
+     * @since 3.29.0
      */
     @Parameter
     private Map<String, String> jdkToolchain;
 
     /**
      * Specifies the encoding of the source files.
+     *
+     * @since 3.29.0
      */
     @Parameter(property = "encoding", defaultValue = "${project.build.sourceEncoding}")
     private String inputEncoding;
 
     /**
      * Specifies the encoding of the created result files.
+     *
+     * @since 3.29.0
      */
     @Parameter(property = "outputEncoding", defaultValue = "${project.reporting.outputEncoding}")
     private String outputEncoding;
