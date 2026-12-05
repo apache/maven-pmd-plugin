@@ -20,18 +20,9 @@ package org.apache.maven.plugins.pmd;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
 
 import net.sourceforge.pmd.PMDVersion;
 import org.apache.maven.execution.MavenSession;
@@ -40,7 +31,6 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.reporting.AbstractMavenReport;
 import org.apache.maven.reporting.MavenReportException;
-import org.codehaus.plexus.util.FileUtils;
 
 /**
  * Base class for the PMD reports.
@@ -62,8 +52,7 @@ public abstract class AbstractPmdReport extends AbstractMavenReport {
     /**
      * Set the output format type, in addition to the HTML report. Must be one of: "none", "csv", "xml", "txt" or the
      * full class name of the PMD renderer to use. See the net.sourceforge.pmd.renderers package javadoc for available
-     * renderers. XML is produced in any case, since this format is needed
-     * for the check goals (pmd:check, pmd:aggregator-check, pmd:cpd-check, pmd:aggregator-cpd-check).
+     * renderers. XML is produced in any case, so that it can be consumed by other tools.
      */
     @Parameter(property = "format", defaultValue = "xml")
     protected String format = "xml";
@@ -279,140 +268,24 @@ public abstract class AbstractPmdReport extends AbstractMavenReport {
      *                     canonical paths of the files
      */
     protected Map<File, PmdFileInfo> getFilesToProcess() throws IOException {
-        if (aggregate && !project.isExecutionRoot()) {
-            return Collections.emptyMap();
-        }
-
-        if (excludeRoots == null) {
-            excludeRoots = new File[0];
-        }
-
-        Collection<File> excludeRootFiles = new HashSet<>(excludeRoots.length);
-
-        for (File file : excludeRoots) {
-            if (file.isDirectory()) {
-                excludeRootFiles.add(file);
-            }
-        }
-
-        List<PmdFileInfo> directories = new ArrayList<>();
-
-        if (null == compileSourceRoots) {
-            compileSourceRoots = project.getCompileSourceRoots();
-        }
-        if (compileSourceRoots != null) {
-            for (String root : compileSourceRoots) {
-                File sroot = new File(root);
-                if (sroot.exists()) {
-                    String sourceXref = linkXRef ? constructXrefLocation(xrefLocation, false) : null;
-                    directories.add(new PmdFileInfo(project, sroot, sourceXref));
-                }
-            }
-        }
-
-        if (null == testSourceRoots) {
-            testSourceRoots = project.getTestCompileSourceRoots();
-        }
-        if (includeTests && testSourceRoots != null) {
-            for (String root : testSourceRoots) {
-                File sroot = new File(root);
-                if (sroot.exists()) {
-                    String testSourceXref = linkXRef ? constructXrefLocation(xrefTestLocation, true) : null;
-                    directories.add(new PmdFileInfo(project, sroot, testSourceXref));
-                }
-            }
-        }
-        if (isAggregator()) {
-            for (MavenProject localProject : getAggregatedProjects()) {
-                List<String> localCompileSourceRoots = localProject.getCompileSourceRoots();
-                for (String root : localCompileSourceRoots) {
-                    File sroot = new File(root);
-                    if (sroot.exists()) {
-                        String sourceXref = linkXRef ? constructXrefLocation(xrefLocation, false) : null;
-                        directories.add(new PmdFileInfo(localProject, sroot, sourceXref));
-                    }
-                }
-                if (includeTests) {
-                    List<String> localTestCompileSourceRoots = localProject.getTestCompileSourceRoots();
-                    for (String root : localTestCompileSourceRoots) {
-                        File sroot = new File(root);
-                        if (sroot.exists()) {
-                            String testSourceXref = linkXRef ? constructXrefLocation(xrefTestLocation, true) : null;
-                            directories.add(new PmdFileInfo(localProject, sroot, testSourceXref));
-                        }
-                    }
-                }
-            }
-        }
-
-        String excluding = getExcludes();
-        getLog().debug("Exclusions: " + excluding);
-        String including = getIncludes();
-        getLog().debug("Inclusions: " + including);
-
-        Map<File, PmdFileInfo> files = new TreeMap<>();
-
-        for (PmdFileInfo finfo : directories) {
-            getLog().debug("Searching for files in directory "
-                    + finfo.getSourceDirectory().toString());
-            File sourceDirectory = finfo.getSourceDirectory();
-            if (sourceDirectory.isDirectory() && !isDirectoryExcluded(excludeRootFiles, sourceDirectory)) {
-                List<File> newfiles = FileUtils.getFiles(sourceDirectory, including, excluding);
-                for (File newfile : newfiles) {
-                    files.put(newfile.getCanonicalFile(), finfo);
-                }
-            }
-        }
-
-        return files;
+        return newSourceFileCollector()
+                .sourceXref(() -> linkXRef ? constructXrefLocation(xrefLocation, false) : null)
+                .testSourceXref(() -> linkXRef ? constructXrefLocation(xrefTestLocation, true) : null)
+                .collect();
     }
 
-    private boolean isDirectoryExcluded(Collection<File> excludedRootFiles, File sourceDirectoryToCheck) {
-        for (File excludedDirectory : excludedRootFiles) {
-            try {
-                if (sourceDirectoryToCheck
-                        .getCanonicalFile()
-                        .toPath()
-                        .startsWith(excludedDirectory.getCanonicalFile().toPath())) {
-                    getLog().debug("Directory " + sourceDirectoryToCheck.getAbsolutePath()
-                            + " has been excluded as it matches excludeRoot "
-                            + excludedDirectory.getAbsolutePath());
-                    return true;
-                }
-            } catch (IOException e) {
-                getLog().warn("Error while checking whether " + sourceDirectoryToCheck + " should be excluded.", e);
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Gets the comma separated list of effective include patterns.
-     *
-     * @return the comma separated list of effective include patterns, never <code>null</code>
-     */
-    private String getIncludes() {
-        Collection<String> patterns = new LinkedHashSet<>();
-        if (includes != null) {
-            patterns.addAll(includes);
-        }
-        if (patterns.isEmpty()) {
-            patterns.add("**/*.java");
-        }
-        return String.join(",", patterns);
-    }
-
-    /**
-     * Gets the comma separated list of effective exclude patterns.
-     *
-     * @return the comma separated list of effective exclude patterns, never <code>null</code>
-     */
-    private String getExcludes() {
-        Collection<String> patterns = new LinkedHashSet<>(FileUtils.getDefaultExcludesAsList());
-        if (excludes != null) {
-            patterns.addAll(excludes);
-        }
-        return String.join(",", patterns);
+    private SourceFileCollector newSourceFileCollector() {
+        return new SourceFileCollector(getLog())
+                .project(project)
+                .reactorProjects(reactorProjects)
+                .compileSourceRoots(compileSourceRoots)
+                .testSourceRoots(testSourceRoots)
+                .excludeRoots(excludeRoots)
+                .includes(includes)
+                .excludes(excludes)
+                .includeTests(includeTests)
+                .aggregate(aggregate)
+                .aggregator(isAggregator());
     }
 
     protected boolean isXml() {
@@ -463,47 +336,7 @@ public abstract class AbstractPmdReport extends AbstractMavenReport {
         return aggregate;
     }
 
-    // Note: same logic as in m-javadoc-p (MJAVADOC-134)
     protected Collection<MavenProject> getAggregatedProjects() {
-        Map<Path, MavenProject> reactorProjectsMap = new HashMap<>();
-        for (MavenProject reactorProject : this.reactorProjects) {
-            reactorProjectsMap.put(reactorProject.getBasedir().toPath(), reactorProject);
-        }
-
-        return modulesForAggregatedProject(project, reactorProjectsMap);
-    }
-
-    /**
-     * Recursively add the modules of the aggregatedProject to the set of aggregatedModules.
-     *
-     * @param aggregatedProject the project being aggregated
-     * @param reactorProjectsMap map of (still) available reactor projects
-     */
-    private Set<MavenProject> modulesForAggregatedProject(
-            MavenProject aggregatedProject, Map<Path, MavenProject> reactorProjectsMap) {
-        // Maven does not supply an easy way to get the projects representing
-        // the modules of a project. So we will get the paths to the base
-        // directories of the modules from the project and compare with the
-        // base directories of the projects in the reactor.
-
-        if (aggregatedProject.getModules().isEmpty()) {
-            return Collections.singleton(aggregatedProject);
-        }
-
-        List<Path> modulePaths = new LinkedList<>();
-        for (String module : aggregatedProject.getModules()) {
-            modulePaths.add(new File(aggregatedProject.getBasedir(), module).toPath());
-        }
-
-        Set<MavenProject> aggregatedModules = new LinkedHashSet<>();
-
-        for (Path modulePath : modulePaths) {
-            MavenProject module = reactorProjectsMap.remove(modulePath);
-            if (module != null) {
-                aggregatedModules.addAll(modulesForAggregatedProject(module, reactorProjectsMap));
-            }
-        }
-
-        return aggregatedModules;
+        return SourceFileCollector.getAggregatedProjects(project, reactorProjects);
     }
 }
