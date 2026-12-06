@@ -26,6 +26,7 @@ import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
@@ -232,7 +233,7 @@ public class CpdReport extends AbstractPmdReport {
             if (includeXmlInReports) {
                 Path reportCpdXml = getReportOutputDirectory().toPath().resolve("cpd.xml");
                 Files.createDirectories(reportCpdXml.getParent());
-                Files.copy(cpdXml, reportCpdXml);
+                Files.copy(cpdXml, reportCpdXml, StandardCopyOption.REPLACE_EXISTING);
             }
             cpdResult = new CpdResult(cpdXml.toFile(), getOutputEncoding());
         } catch (IOException e) {
