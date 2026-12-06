@@ -30,6 +30,7 @@ under the License.
 3. [I have add the PMD/CPD reports, but they do not show up in the generated site. Has the plugin been executed?](#no_report_in_site)
 4. [What's the difference between violations, failures and warnings and when is a build failing?](#violations_failures_warnings)
 5. [Why do I get sometimes false positive and/or false negative violations?](#typeresolution_aggregate)
+6. [How can I create the XML result file (e.g. for other tools) without creating the HTML report?](#xml_without_html)
 
 <a id="Is_there_any_way_to_skip_the_PMD_or_CPD_reports_temporarily"></a>
 
@@ -119,3 +120,15 @@ the verify phase (e.g. `mvn verify`).
 Since version 3.15.0 the new goal [aggregate-pmd](aggregate-pmd-mojo.html) can be used which allows to run
 everything with only one maven call. However, this goal invokes the lifecycle *test-compile* before executing
 itself, which might lead to duplicated execution of some plugins.
+
+<a id="xml_without_html"></a>
+
+### How can I create the XML result file (e.g. for other tools) without creating the HTML report?
+
+Use the check goals [check](check-mojo.html) and [cpd-check](cpd-check-mojo.html) during the build.
+Since version 3.29.0 they execute PMD/CPD themselves and always create the XML result files `target/pmd.xml`
+and `target/cpd.xml`, but no HTML report. If the build should not fail because of violations, set
+[failOnViolation](check-mojo.html#failOnViolation) to `false`. See [Usage](usage.html).
+
+The HTML reports are only created by the report goals [pmd](pmd-mojo.html) and [cpd](cpd-mojo.html),
+e.g. during site generation.

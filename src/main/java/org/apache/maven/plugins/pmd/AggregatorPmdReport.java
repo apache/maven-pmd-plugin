@@ -25,9 +25,7 @@ import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.plugins.pmd.exec.PmdServiceExecutor;
-import org.apache.maven.toolchain.ToolchainManager;
 import org.codehaus.plexus.i18n.I18N;
-import org.codehaus.plexus.resource.ResourceManager;
 
 /**
  * Creates a PMD site report in an <b>aggregator</b> project based on the rulesets and configuration set in the plugin.
@@ -40,13 +38,8 @@ import org.codehaus.plexus.resource.ResourceManager;
 public class AggregatorPmdReport extends PmdReport {
 
     @Inject
-    public AggregatorPmdReport(
-            ResourceManager locator,
-            ConfigurationService configurationService,
-            I18N i18n,
-            PmdServiceExecutor serviceExecutor,
-            ToolchainManager toolchainManager) {
-        super(locator, configurationService, i18n, serviceExecutor, toolchainManager);
+    public AggregatorPmdReport(I18N i18n, PmdServiceExecutor serviceExecutor, PmdRequestSupport requestSupport) {
+        super(i18n, serviceExecutor, requestSupport);
     }
 
     @Override

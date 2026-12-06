@@ -18,18 +18,37 @@
  */
 package org.apache.maven.plugins.pmd;
 
+import javax.inject.Inject;
+
 import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.ResolutionScope;
+import org.apache.maven.plugins.pmd.exec.PmdServiceExecutor;
 
 /**
- * Fails the build in an <b>aggregator</b> project if there were any PMD violations in the source code.
+ * Executes PMD in an <b>aggregator</b> project and fails the build if there were any PMD violations
+ * in the source code. The XML result file {@code pmd.xml} is always created, no HTML report is created.
+ * <p>
+ * Note: This goal forks the lifecycle phase <code>test-compile</code>, so that all modules are compiled
+ * before the analysis, which is needed for type resolution.
  *
  * @since 3.15.0
  */
-@Mojo(name = "aggregate-pmd-check", defaultPhase = LifecyclePhase.VERIFY, aggregator = true, threadSafe = true)
-@Execute(goal = "aggregate-pmd")
+@Mojo(
+        name = "aggregate-pmd-check",
+        defaultPhase = LifecyclePhase.VERIFY,
+        aggregator = true,
+        threadSafe = true,
+        requiresDependencyResolution = ResolutionScope.TEST)
+@Execute(phase = LifecyclePhase.TEST_COMPILE)
 public class AggregatorPmdViolationCheckMojo extends PmdViolationCheckMojo {
+
+    @Inject
+    public AggregatorPmdViolationCheckMojo(PmdServiceExecutor serviceExecutor, PmdRequestSupport requestSupport) {
+        super(serviceExecutor, requestSupport);
+    }
+
     @Override
     protected boolean isAggregator() {
         return true;

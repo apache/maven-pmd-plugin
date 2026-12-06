@@ -21,12 +21,14 @@ package org.apache.maven.plugins.pmd;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.google.inject.Provides;
 import org.apache.maven.api.plugin.testing.Basedir;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
+import org.apache.maven.plugins.pmd.exec.CpdServiceExecutor;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -44,6 +46,15 @@ import static org.mockito.Mockito.verify;
  */
 @MojoTest
 public class CpdViolationCheckMojoTest {
+
+    /**
+     * The analysis is not executed in these tests, they only verify the check of the
+     * provided XML result file.
+     */
+    @Provides
+    CpdServiceExecutor cpdServiceExecutor() {
+        return mock(CpdServiceExecutor.class);
+    }
 
     @Basedir("/unit/default-configuration")
     @InjectMojo(goal = "cpd-check", pom = "cpd-check-default-configuration-plugin-config.xml")

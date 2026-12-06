@@ -24,12 +24,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.google.inject.Provides;
 import org.apache.maven.api.plugin.testing.Basedir;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
+import org.apache.maven.plugins.pmd.exec.PmdServiceExecutor;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
@@ -53,6 +55,20 @@ import static org.mockito.Mockito.verify;
 @MojoTest
 @EnabledOnOs({LINUX, MAC})
 public class PmdViolationCheckMojoOnLinuxTest {
+
+    /**
+     * The analysis is not executed in these tests, they only verify the check of the
+     * provided XML result files.
+     */
+    @Provides
+    PmdServiceExecutor pmdServiceExecutor() {
+        return mock(PmdServiceExecutor.class);
+    }
+
+    @Provides
+    PmdRequestSupport pmdRequestSupport() {
+        return mock(PmdRequestSupport.class);
+    }
 
     @Basedir("/unit/default-configuration")
     @InjectMojo(goal = "check", pom = "pmd-check-default-configuration-plugin-config.xml")

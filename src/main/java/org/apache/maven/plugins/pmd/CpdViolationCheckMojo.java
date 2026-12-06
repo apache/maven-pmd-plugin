@@ -18,31 +18,41 @@
  */
 package org.apache.maven.plugins.pmd;
 
+import javax.inject.Inject;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
+import org.apache.maven.plugins.pmd.exec.CpdRequest;
+import org.apache.maven.plugins.pmd.exec.CpdServiceExecutor;
 import org.apache.maven.plugins.pmd.model.CpdErrorDetail;
 import org.apache.maven.plugins.pmd.model.CpdFile;
 import org.apache.maven.plugins.pmd.model.Duplication;
 import org.apache.maven.plugins.pmd.model.io.xpp3.CpdXpp3Reader;
+import org.apache.maven.reporting.MavenReportException;
 import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
 
 /**
- * Fails the build if there were any CPD violations in the source code.
+ * Executes CPD and fails the build if there were any CPD violations in the source code.
+ * <p>
+ * The analysis is executed directly by this goal. The XML result file {@code cpd.xml} is always created
+ * in the {@code targetDirectory} - even if the build fails due to duplications - so that it can be consumed by other
+ * tools. No HTML report is created; use the report goal <code>pmd:cpd</code> during site generation for that.
+ * <p>
+ * Note: Before 3.29.0, this goal forked the report goal <code>pmd:cpd</code>.
  *
  * @since 2.0
  */
 @Mojo(name = "cpd-check", defaultPhase = LifecyclePhase.VERIFY, threadSafe = true)
-@Execute(goal = "cpd")
 public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplication> {
 
     /**
@@ -60,10 +70,54 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
     protected boolean failOnViolation;
 
     /**
-     * Default constructor. Initializes with the correct {@link ExcludeDuplicationsFromFile}.
+     * The programming language to be analyzed by CPD. Valid values are currently <code>java</code>,
+     * <code>javascript</code> or <code>jsp</code>.
+     *
+     * @since 3.29.0
      */
-    public CpdViolationCheckMojo() {
+    @Parameter(defaultValue = "java")
+    private String language;
+
+    /**
+     * The minimum number of tokens that need to be duplicated before it causes a violation.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "minimumTokens", defaultValue = "100")
+    private int minimumTokens;
+
+    /**
+     * If true, CPD ignores literal value differences when evaluating a duplicate block. This means that
+     * <code>foo=42;</code> and <code>foo=43;</code> will be seen as equivalent. You may want to run PMD with this
+     * option off to start with and then switch it on to see what it turns up.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "cpd.ignoreLiterals", defaultValue = "false")
+    private boolean ignoreLiterals;
+
+    /**
+     * Similar to <code>ignoreLiterals</code> but for identifiers; i.e., variable names, methods names, and so forth.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "cpd.ignoreIdentifiers", defaultValue = "false")
+    private boolean ignoreIdentifiers;
+
+    /**
+     * If true, CPD ignores annotations.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "cpd.ignoreAnnotations", defaultValue = "false")
+    private boolean ignoreAnnotations;
+
+    private final CpdServiceExecutor serviceExecutor;
+
+    @Inject
+    public CpdViolationCheckMojo(CpdServiceExecutor serviceExecutor) {
         super(new ExcludeDuplicationsFromFile());
+        this.serviceExecutor = serviceExecutor;
     }
 
     /**
@@ -77,6 +131,31 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
         }
 
         executeCheck("cpd.xml", "CPD", "duplication", 10);
+    }
+
+    @Override
+    protected void doExecuteAnalysis(Map<File, PmdFileInfo> filesToProcess) throws MojoExecutionException {
+        try {
+            CpdRequest request = new CpdRequest();
+            request.setMinimumTokens(minimumTokens);
+            request.setLanguage(language);
+            request.setIgnoreAnnotations(ignoreAnnotations);
+            request.setIgnoreIdentifiers(ignoreIdentifiers);
+            request.setIgnoreLiterals(ignoreLiterals);
+            request.setSourceEncoding(getInputEncoding());
+            request.addFiles(filesToProcess.keySet());
+            request.setExcludeFromFailureFile(excludeFromFailureFile);
+            request.setTargetDirectory(targetDirectory.getAbsolutePath());
+            request.setOutputEncoding(getOutputEncoding());
+            request.setFormat(format);
+            // no site report: the XML result file is not copied into the report output directory
+            request.setIncludeXmlInReports(false);
+            request.setJdkToolchain(getJdkToolchain());
+
+            serviceExecutor.execute(request);
+        } catch (MavenReportException e) {
+            throw new MojoExecutionException(e.getMessage(), e);
+        }
     }
 
     /**
