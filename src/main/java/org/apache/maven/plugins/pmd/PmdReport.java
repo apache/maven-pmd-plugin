@@ -27,6 +27,7 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -444,7 +445,7 @@ public class PmdReport extends AbstractPmdReport {
             if (includeXmlInReports) {
                 Path reportPmdXml = getReportOutputDirectory().toPath().resolve("pmd.xml");
                 Files.createDirectories(reportPmdXml.getParent());
-                Files.copy(pmdXml, reportPmdXml);
+                Files.copy(pmdXml, reportPmdXml, StandardCopyOption.REPLACE_EXISTING);
             }
             pmdResult = new PmdResult(pmdXml.toFile(), getOutputEncoding());
         } catch (IOException e) {
