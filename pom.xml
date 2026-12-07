@@ -342,7 +342,6 @@ under the License.
           <configuration>
             <inputExcludes>
               <exclude>.pmd</exclude>
-              <exclude>.checkstyle</exclude>
             </inputExcludes>
           </configuration>
         </plugin>
