@@ -301,7 +301,7 @@ class SourceFileCollector {
     static Collection<MavenProject> getAggregatedProjects(MavenProject project, List<MavenProject> reactorProjects) {
         Map<Path, MavenProject> reactorProjectsMap = new HashMap<>();
         for (MavenProject reactorProject : reactorProjects) {
-            reactorProjectsMap.put(reactorProject.getBasedir().toPath(), reactorProject);
+            reactorProjectsMap.put(normalize(reactorProject.getBasedir()), reactorProject);
         }
 
         return modulesForAggregatedProject(project, reactorProjectsMap);
@@ -326,7 +326,12 @@ class SourceFileCollector {
 
         List<Path> modulePaths = new LinkedList<>();
         for (String module : aggregatedProject.getModules()) {
-            modulePaths.add(new File(aggregatedProject.getBasedir(), module).toPath());
+            File moduleFile = new File(aggregatedProject.getBasedir(), module);
+            // a module may point to its POM file instead of its directory, e.g. "module-a/pom.xml"
+            if (moduleFile.isFile()) {
+                moduleFile = moduleFile.getParentFile();
+            }
+            modulePaths.add(normalize(moduleFile));
         }
 
         Set<MavenProject> aggregatedModules = new LinkedHashSet<>();
@@ -339,5 +344,16 @@ class SourceFileCollector {
         }
 
         return aggregatedModules;
+    }
+
+    /**
+     * Normalizes the path of a directory, so that module paths like {@code ./module-a} or
+     * {@code ../module-a} match the base directories of the reactor projects.
+     *
+     * @param directory the directory
+     * @return the absolute and normalized path of the directory
+     */
+    private static Path normalize(File directory) {
+        return directory.toPath().toAbsolutePath().normalize();
     }
 }
