@@ -114,12 +114,15 @@ public class PmdRequestSupport {
             for (int idx = 0; idx < rulesets.length; idx++) {
                 String set = rulesets[idx];
                 LOG.debug("Preparing ruleset: {}", set);
-                String rulesetFilename = determineRulesetFilename(set);
-                File ruleset = locator.getResourceAsFile(rulesetFilename, getLocationTemp(set, idx + 1));
+                String ruleName = determineRuleName(set);
+                String rulesetFilename = determineRulesetFilename(set, ruleName);
+                File ruleset = locator.getResourceAsFile(
+                        rulesetFilename, getLocationTemp(ruleName == null ? set : rulesetFilename, idx + 1));
                 if (null == ruleset) {
                     throw new MavenReportException("Could not resolve " + set);
                 }
-                sets[idx] = ruleset.getAbsolutePath();
+                // keep the reference to the single rule, e.g. /path/to/001-codestyle.xml/UnnecessaryImport
+                sets[idx] = ruleName == null ? ruleset.getAbsolutePath() : ruleset.getAbsolutePath() + '/' + ruleName;
             }
         } catch (ResourceNotFoundException | FileResourceCreationException e) {
             throw new MavenReportException(e.getMessage(), e);
@@ -127,20 +130,38 @@ public class PmdRequestSupport {
         return Arrays.asList(sets);
     }
 
-    private static String determineRulesetFilename(String ruleset) {
+    /**
+     * Determines the name of the single rule a ruleset reference points to, if any.
+     * Follows the PMD syntax {@code <ruleset>.xml/<RuleName>}, e.g.
+     * {@code category/java/codestyle.xml/UnnecessaryImport}.
+     *
+     * @param ruleset the configured ruleset reference
+     * @return the rule name, or {@code null} if the whole ruleset is referenced
+     */
+    static String determineRuleName(String ruleset) {
+        String trimmed = ruleset.trim();
+        int separatorIndex = trimmed.lastIndexOf('/');
+        if (separatorIndex > 0
+                && separatorIndex < trimmed.length() - 1
+                && trimmed.substring(0, separatorIndex).toLowerCase(Locale.ROOT).endsWith(".xml")
+                && !trimmed.toLowerCase(Locale.ROOT).endsWith(".xml")) {
+            return trimmed.substring(separatorIndex + 1);
+        }
+        return null;
+    }
+
+    static String determineRulesetFilename(String ruleset, String ruleName) {
         String result = ruleset.trim();
+        if (ruleName != null) {
+            // strip the single rule, e.g. myruleset.xml/SingleRule -> myruleset.xml
+            return result.substring(0, result.length() - ruleName.length() - 1);
+        }
+
         String lowercase = result.toLowerCase(Locale.ROOT);
         if (lowercase.startsWith("http://") || lowercase.startsWith("https://") || lowercase.endsWith(".xml")) {
             return result;
         }
 
-        // assume last part is a single rule, e.g. myruleset.xml/SingleRule
-        if (result.indexOf('/') > -1) {
-            String rulesetFilename = result.substring(0, result.lastIndexOf('/'));
-            if (rulesetFilename.toLowerCase(Locale.ROOT).endsWith(".xml")) {
-                return rulesetFilename;
-            }
-        }
         // maybe a built-in ruleset name, e.g. java-design -> rulesets/java/design.xml
         int dashIndex = lowercase.indexOf('-');
         if (dashIndex > -1 && lowercase.indexOf('-', dashIndex + 1) == -1) {
