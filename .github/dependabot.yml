@@ -40,6 +40,9 @@ updates:
       # Maven 3 so use SLF4J 1.7.x
       - dependency-name: "org.slf4j:*"
         versions: [">= 2.0.0"]
+      # reporting-impl 4.1.0 links to xref/xref (fixed in 4.1.1); stay on 4.0.0
+      - dependency-name: "org.apache.maven.reporting:maven-reporting-impl"
+        versions: ["4.1.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
