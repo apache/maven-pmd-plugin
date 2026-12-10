@@ -54,6 +54,7 @@ public class CpdRequest implements Serializable {
     private boolean ignoreAnnotations;
     private boolean ignoreIdentifiers;
     private boolean ignoreLiterals;
+    private File outputFile;
 
     public void setJdkToolchain(Map<String, String> jdkToolchain) {
         this.jdkToolchain = jdkToolchain;
@@ -165,6 +166,14 @@ public class CpdRequest implements Serializable {
 
     public boolean isIgnoreIdentifiers() {
         return ignoreIdentifiers;
+    }
+
+    public File getOutputFile() {
+        return outputFile;
+    }
+
+    public void setOutputFile(File outputFile) {
+        this.outputFile = outputFile;
     }
 
     public void setIgnoreLiterals(boolean ignoreLiterals) {

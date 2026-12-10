@@ -249,6 +249,19 @@ public class PmdReport extends AbstractPmdReport {
      */
     @Parameter(property = "pmd.executionThreads")
     private String executionThreads;
+
+    /**
+     * Additional file to which the PMD result in the configured <code>format</code> is written, for example
+     * <code>${project.build.directory}/reports/pmd.csv</code>. Missing parent directories are created and an
+     * existing file is overwritten. The default result files in the <code>targetDirectory</code> are always written,
+     * too. If the configured <code>format</code> doesn't produce a file of its own (<code>none</code>,
+     * <code>html</code>, or when there are no files to analyze), the XML result is written to this file, if the goal
+     * writes one.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "pmd.outputFile")
+    private File pmdOutputFile;
     /**
      * Internationalization component.
      */
@@ -405,6 +418,7 @@ public class PmdReport extends AbstractPmdReport {
         request.setTargetDirectory(targetDirectory.getAbsolutePath());
         request.setOutputEncoding(getOutputEncoding());
         request.setFormat(format);
+        request.setOutputFile(pmdOutputFile);
         request.setSkipPmdError(skipPmdError);
         request.setIncludeXmlInReports(includeXmlInReports);
         request.setReportOutputDirectory(getReportOutputDirectory().getAbsolutePath());

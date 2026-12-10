@@ -23,6 +23,7 @@ import javax.inject.Named;
 import javax.inject.Provider;
 import javax.inject.Singleton;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
@@ -51,6 +52,34 @@ public class CpdServiceExecutor extends ServiceExecutor {
     }
 
     public CpdResult execute(CpdRequest request) throws MavenReportException {
+        CpdResult result = executeCpd(request);
+        try {
+            if (request.getOutputFile() != null) {
+                copyToOutputFile(getResultFile(request), request.getOutputFile());
+            }
+        } catch (IOException e) {
+            throw new MavenReportException("Couldn't write CPD output file " + request.getOutputFile(), e);
+        }
+        return result;
+    }
+
+    /**
+     * The file with the result in the configured format. This is the XML result file, unless the analysis has run
+     * and a renderer wrote the formatted file.
+     */
+    private File getResultFile(CpdRequest request) throws MavenReportException {
+        File xml = new File(request.getTargetDirectory(), "cpd.xml");
+        String format = request.getFormat();
+        if (request.getFiles().isEmpty()
+                || "html".equals(format)
+                || "xml".equals(format)
+                || CpdExecutor.createRenderer(format, request.getOutputEncoding()) == null) {
+            return xml;
+        }
+        return new File(request.getTargetDirectory(), "cpd." + format);
+    }
+
+    private CpdResult executeCpd(CpdRequest request) throws MavenReportException {
         if (request.getFiles().isEmpty()) {
             LOG.info("No files found to process. Skipping CPD execution.");
             return createEmptyCpdResult(request);
