@@ -26,12 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.apache.maven.RepositoryUtils;
 import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.artifact.repository.ArtifactRepositoryPolicy;
-import org.apache.maven.artifact.repository.MavenArtifactRepository;
-import org.apache.maven.artifact.repository.layout.DefaultRepositoryLayout;
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
@@ -92,19 +87,10 @@ public abstract class PmdProjectStub extends MavenProjectStub {
     }
 
     @Override
-    public List<ArtifactRepository> getRemoteArtifactRepositories() {
-        ArtifactRepository repository = new MavenArtifactRepository(
-                "central",
-                "https://repo1.maven.org/maven2",
-                new DefaultRepositoryLayout(),
-                new ArtifactRepositoryPolicy(),
-                new ArtifactRepositoryPolicy());
+    public List<RemoteRepository> getRemoteProjectRepositories() {
+        RemoteRepository repository =
+                new RemoteRepository.Builder("central", "default", "https://repo1.maven.org/maven2").build();
 
         return Collections.singletonList(repository);
-    }
-
-    @Override
-    public List<RemoteRepository> getRemoteProjectRepositories() {
-        return RepositoryUtils.toRepos(getRemoteArtifactRepositories());
     }
 }

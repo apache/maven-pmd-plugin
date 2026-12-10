@@ -23,16 +23,32 @@ import javax.inject.Named;
 import javax.inject.Provider;
 import javax.inject.Singleton;
 
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.Collections;
+
+import net.sourceforge.pmd.PMDVersion;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.reporting.MavenReportException;
 import org.apache.maven.toolchain.ToolchainManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Service for executing PMD.
+ * <p>
+ * Every execution writes the XML result file {@code pmd.xml} into the
+ * {@link PmdRequest#getTargetDirectory() target directory}, even if there are no files to process.
+ * This file is consumed by the check goals and can be consumed by other tools.
  */
 @Named
 @Singleton
 public class PmdServiceExecutor extends ServiceExecutor {
+    private static final Logger LOG = LoggerFactory.getLogger(PmdServiceExecutor.class);
 
     @Inject
     public PmdServiceExecutor(ToolchainManager toolchainManager, Provider<MavenSession> sessionProvider) {
@@ -40,6 +56,13 @@ public class PmdServiceExecutor extends ServiceExecutor {
     }
 
     public PmdResult execute(PmdRequest request) throws MavenReportException {
+        if (request.getFiles().isEmpty()) {
+            // When there are no files found to process, we do not need to execute PMD
+            LOG.info("No files found to process. Skipping PMD execution.");
+            return createEmptyPmdResult(request);
+        }
+
+        LOG.info("PMD version: {}", PMDVersion.VERSION);
 
         // make sure the class loaders are correct and call this in the same JVM
         ClassLoader origLoader = Thread.currentThread().getContextClassLoader();
@@ -54,6 +77,22 @@ public class PmdServiceExecutor extends ServiceExecutor {
             return executor.run();
         } finally {
             Thread.currentThread().setContextClassLoader(origLoader);
+        }
+    }
+
+    private PmdResult createEmptyPmdResult(PmdRequest request) throws MavenReportException {
+        try {
+            Path pmdXml = Paths.get(request.getTargetDirectory(), "pmd.xml");
+            Files.createDirectories(pmdXml.getParent());
+            Files.write(pmdXml, Collections.singletonList("<pmd></pmd>"), Charset.forName(request.getOutputEncoding()));
+            if (request.isIncludeXmlInReports()) {
+                Path reportPmdXml = Paths.get(request.getReportOutputDirectory(), "pmd.xml");
+                Files.createDirectories(reportPmdXml.getParent());
+                Files.copy(pmdXml, reportPmdXml, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return new PmdResult(pmdXml.toFile(), request.getOutputEncoding());
+        } catch (IOException e) {
+            throw new MavenReportException("Couldn't create empty pmd.xml file", e);
         }
     }
 }

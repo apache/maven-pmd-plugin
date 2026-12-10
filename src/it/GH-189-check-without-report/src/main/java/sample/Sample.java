@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *   http://www.apache.org/licenses/LICENSE-2.0
+ *  http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
@@ -16,16 +16,24 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.slf4j.simple;
+package sample;
 
-/**
- * Gives tests access to the package-private re-initialization of slf4j-simple,
- * so that it picks up a replaced {@code System.out}.
- */
-public final class MavenSlf4jSimpleFriend {
-    private MavenSlf4jSimpleFriend() {}
+public class Sample {
+    private int unusedField;
 
-    public static void init() {
-        SimpleLogger.init();
+    public String dup(String str) {
+        String tmp = "";
+        for (int i = 0; i < str.length(); i++) {
+            tmp = tmp + str.substring(i, i + 1);
+        }
+        return tmp;
+    }
+
+    public String dup2(String str) {
+        String tmp = "";
+        for (int i = 0; i < str.length(); i++) {
+            tmp = tmp + str.substring(i, i + 1);
+        }
+        return tmp;
     }
 }
