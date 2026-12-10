@@ -40,6 +40,7 @@ import org.mockito.ArgumentCaptor;
 
 import static org.apache.maven.api.plugin.testing.MojoExtension.setVariableValueToObject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.condition.OS.LINUX;
@@ -319,5 +320,33 @@ public class PmdViolationCheckMojoOnLinuxTest {
         ArgumentCaptor<CharSequence> messages = ArgumentCaptor.forClass(CharSequence.class);
         verify(log, atLeastOnce()).warn(messages.capture());
         return messages.getAllValues().stream().map(CharSequence::toString).collect(Collectors.toList());
+    }
+
+    /**
+     * pmdExcludeFromFailureFile is used when the shared excludeFromFailureFile is not set.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "check", pom = "pmd-check-default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @MojoParameter(name = "targetDirectory", value = "pmd-report")
+    @MojoParameter(name = "pmdExcludeFromFailureFile", value = "${basedir}/excludes/pmd_exclude.properties")
+    @Test
+    public void testPmdSpecificExcludeFileIsUsed(PmdViolationCheckMojo mojo) throws Exception {
+        // this call shouldn't throw an exception, as the classes with violations have been excluded
+        mojo.execute();
+    }
+
+    /**
+     * pmdExcludeFromFailureFile takes precedence over the shared excludeFromFailureFile.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "check", pom = "pmd-check-pmd-exclusions-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @MojoParameter(name = "targetDirectory", value = "pmd-report")
+    @MojoParameter(name = "pmdExcludeFromFailureFile", value = "${basedir}/excludes/does-not-exist.properties")
+    @Test
+    public void testPmdSpecificExcludeFileWinsOverShared(PmdViolationCheckMojo mojo) throws Exception {
+        // the shared file would exclude the violations, but the specific (missing) file is used instead
+        assertThrows(MojoFailureException.class, mojo::execute);
     }
 }

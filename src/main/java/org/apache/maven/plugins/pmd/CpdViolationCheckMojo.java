@@ -70,6 +70,16 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
     protected boolean failOnViolation;
 
     /**
+     * File that lists classes that are allowed to duplicate to be excluded from failures of the CPD goals only.
+     * Takes precedence over <code>excludeFromFailureFile</code>, which is used if this parameter is not set.
+     * Allows to configure the CPD and PMD exclude files side by side in one shared <code>&lt;configuration&gt;</code>.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "cpd.excludeFromFailureFile")
+    protected String cpdExcludeFromFailureFile;
+
+    /**
      * The programming language to be analyzed by CPD. Valid values are currently <code>java</code>,
      * <code>javascript</code> or <code>jsp</code>.
      *
@@ -144,7 +154,7 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
             request.setIgnoreLiterals(ignoreLiterals);
             request.setSourceEncoding(getInputEncoding());
             request.addFiles(filesToProcess.keySet());
-            request.setExcludeFromFailureFile(excludeFromFailureFile);
+            request.setExcludeFromFailureFile(getExcludeFromFailureFile());
             request.setTargetDirectory(targetDirectory.getAbsolutePath());
             request.setOutputEncoding(getOutputEncoding());
             request.setFormat(format);
@@ -207,5 +217,10 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
     @Override
     public boolean isFailOnViolation() {
         return failOnViolation;
+    }
+
+    @Override
+    protected String getExcludeFromFailureFile() {
+        return PmdRequestSupport.resolveExcludeFromFailureFile(cpdExcludeFromFailureFile, excludeFromFailureFile);
     }
 }

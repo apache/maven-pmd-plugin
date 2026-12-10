@@ -111,7 +111,7 @@ public abstract class AbstractPmdViolationCheckMojo<D> extends AbstractPmdAnalys
         // Always creates the XML result file, even if the check fails afterwards.
         executeAnalysis();
 
-        excludeFromFile.loadExcludeFromFailuresData(excludeFromFailureFile);
+        excludeFromFile.loadExcludeFromFailuresData(getExcludeFromFailureFile());
         final File outputFile = new File(targetDirectory, filename);
 
         if (outputFile.exists()) {
@@ -180,6 +180,11 @@ public abstract class AbstractPmdViolationCheckMojo<D> extends AbstractPmdAnalys
         details.setWarningDetails(warnings);
         return details;
     }
+
+    /**
+     * @return the exclude file to use, the goal specific one if set, otherwise the shared <code>excludeFromFailureFile</code>
+     */
+    protected abstract String getExcludeFromFailureFile();
 
     protected abstract int getPriority(D errorDetail);
 

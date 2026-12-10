@@ -134,6 +134,8 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
      * For PMD, this is a properties file. For CPD, this
      * is a text file that contains comma-separated lists of classes
      * that are allowed to duplicate.
+     * Use <code>pmdExcludeFromFailureFile</code> and <code>cpdExcludeFromFailureFile</code> to configure a separate
+     * file for the PMD and the CPD goals, which take precedence over this parameter.
      *
      * @since 3.0
      */

@@ -61,6 +61,24 @@ It is possible to exclude some sources from PMD/CPD check to prevent failures.
 </project>
 ```
 
+The PMD and CPD exclusion files use different formats. If you configure them in one shared `<configuration>`, for example in `<pluginManagement>`, use `<pmdExcludeFromFailureFile>` for the PMD goals (`pmd`, `check`, `aggregate-pmd`, `aggregate-pmd-check`) and `<cpdExcludeFromFailureFile>` (property `cpd.excludeFromFailureFile`) for the CPD goals (`cpd`, `cpd-check`, `aggregate-cpd`, `aggregate-cpd-check`). A goal uses its specific parameter if it is set and falls back to `<excludeFromFailureFile>` otherwise.
+
+```xml
+<pluginManagement>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-pmd-plugin</artifactId>
+      <version>${project.version}</version>
+      <configuration>
+        <pmdExcludeFromFailureFile>exclude-pmd.properties</pmdExcludeFromFailureFile>
+        <cpdExcludeFromFailureFile>exclude-cpd.properties</cpdExcludeFromFailureFile>
+      </configuration>
+    </plugin>
+  </plugins>
+</pluginManagement>
+```
+
 For cpd check, you can exclude classes to not verify. Classes can be specified in two ways:
 
 1. Comma-separated: org.apache.maven.ClassA and org.apache.maven.ClassB contain duplicated code across classes.
