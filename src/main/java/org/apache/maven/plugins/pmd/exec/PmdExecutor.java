@@ -198,12 +198,10 @@ public class PmdExecutor extends Executor {
                                 timingReport, request.getBenchmarkOutputLocation(), request.getOutputEncoding());
                     }
                 }
-                synchronized (request) {
-                    try {
-                        return processFilesWithPMD(configuration, files);
-                    } finally {
-                        closeAuxiliaryClassLoader(configuration);
-                    }
+                try {
+                    return processFilesWithPMD(configuration, files);
+                } finally {
+                    closeAuxiliaryClassLoader(configuration);
                 }
             });
         }
