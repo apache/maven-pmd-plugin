@@ -136,7 +136,7 @@ public class PmdReport extends AbstractPmdReport {
 
     /**
      * Set to {@code true} to disable PMD's warnings about potential problems with the auxiliary classpath
-     * (auxClasspath) used for type resolution. Such warnings are logged since PMD 7.28.0, for
+     * (auxClasspath) used for type resolution. Such warnings are logged since PMD 7.27.0, for
      * example when the Java platform classes are not provided explicitly.
      *
      * <p>This parameter is equivalent to setting the environment variable
