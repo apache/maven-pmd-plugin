@@ -26,7 +26,7 @@ under the License.
 
 # Using a different ruleset for tests
 
-PMD shall be configured to scan test source code with a less strict ruleset than production code. This can be achieved by configuring multiple plugin [executions](https://maven.apache.org/guides/mini/guide-configuring-plugins.html#Using_the_executions_Tag) with different configurations.
+PMD shall be configured to scan test source code with a less strict ruleset than production code. This can be achieved by configuring multiple plugin [executions](https://maven.apache.org/guides/mini/guide-configuring-plugins.html#Using_the_.3Cexecutions.3E_Tag) with different configurations.
 
 **Note:** There are different opinions whether one should lower that quality just because it's "just test code". While test code doesn't run in production, it's used to test production code, so you might consider the test code then as your weakest link if you use less strict checks.
 

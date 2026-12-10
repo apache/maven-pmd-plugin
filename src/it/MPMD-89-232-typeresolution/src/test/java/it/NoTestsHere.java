@@ -20,7 +20,7 @@ package it;
  */
 
 /**
- * This class violates http://pmd.sourceforge.net/pmd-5.0.1/rules/java/junit.html#TestClassWithoutTestCases but for PMD
+ * This class violates https://docs.pmd-code.org/latest/pmd_rules_java_errorprone.html#testclasswithouttestcases but for PMD
  * to actually detect this, it needs to do type resolution which in turn requires use of the proper aux classpath for
  * PMD.
  */

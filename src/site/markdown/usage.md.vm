@@ -92,7 +92,7 @@ configuration should be used by the check goals during the build and by the repo
 
 The PMD and CPD reports and the check goals share the same configuration. For example, the following tells Maven to run the PMD and CPD report as part of the site report generation.
 
-The reports link to the cross-referenced source when the [JXR plugin](https://maven.apache.org/plugins/maven-jxr-plugin/) report is also configured; the `linkXRef` parameter (on by default) controls this.
+The reports link to the cross-referenced source when the [JXR plugin](https://maven.apache.org/jxr/maven-jxr-plugin/) report is also configured; the `linkXRef` parameter (on by default) controls this.
 
 The plugin reads the sources with the encoding set in `project.build.sourceEncoding`. Note also the ability to exclude source which you want to ignore.
 
