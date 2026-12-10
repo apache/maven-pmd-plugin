@@ -24,4 +24,4 @@ assert buildLog.exists()
 File report = new File(basedir, 'target/site/pmd.html')
 assert report.exists()
 
-assert 1 == report.getText().count('xref/mpmd128/App.html#L32')
+assert 1 == report.getText().count('href="./xref/mpmd128/App.html#L32"')
