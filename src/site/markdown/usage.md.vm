@@ -83,6 +83,10 @@ because of violations. These files can be consumed by other tools. No HTML repor
 
 If you only need the XML result files and don't want the build to fail, set `failOnViolation` to `false`.
 
+To get the result in the configured `format` in an additional file with a name of your choice, set `pmdOutputFile`
+and `cpdOutputFile`, for example to `target/reports/pmd.csv`. The default result files are still created. Both
+parameters can be set in the same plugin `<configuration>`, because each tool only writes its own file.
+
 **Note:** Before version 3.29.0, the check goals forked the report goals and thereby also created the HTML reports.
 
 Configure PMD and CPD on plugin level (in `<build><plugins>` or `<build><pluginManagement>`), if the same

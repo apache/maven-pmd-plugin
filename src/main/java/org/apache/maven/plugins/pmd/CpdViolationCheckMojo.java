@@ -122,6 +122,19 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
     @Parameter(property = "cpd.ignoreAnnotations", defaultValue = "false")
     private boolean ignoreAnnotations;
 
+    /**
+     * Additional file to which the CPD result in the configured <code>format</code> is written, for example
+     * <code>${project.build.directory}/reports/cpd.csv</code>. Missing parent directories are created and an
+     * existing file is overwritten. The default result files in the <code>targetDirectory</code> are always written,
+     * too. If the configured <code>format</code> doesn't produce a file of its own (<code>none</code>,
+     * <code>html</code>, or when there are no files to analyze), the XML result is written to this file, if the goal
+     * writes one.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "cpd.outputFile")
+    private File cpdOutputFile;
+
     private final CpdServiceExecutor serviceExecutor;
 
     @Inject
@@ -158,6 +171,7 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
             request.setTargetDirectory(targetDirectory.getAbsolutePath());
             request.setOutputEncoding(getOutputEncoding());
             request.setFormat(format);
+            request.setOutputFile(cpdOutputFile);
             // no site report: the XML result file is not copied into the report output directory
             request.setIncludeXmlInReports(false);
             request.setJdkToolchain(getJdkToolchain());
