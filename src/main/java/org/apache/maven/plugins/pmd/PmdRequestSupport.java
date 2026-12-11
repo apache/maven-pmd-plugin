@@ -430,6 +430,17 @@ public class PmdRequestSupport {
     }
 
     /**
+     * Selects the exclude file of a goal.
+     *
+     * @param specific the PMD or CPD specific exclude file, might be <code>null</code> or empty
+     * @param shared the exclude file shared by PMD and CPD
+     * @return the specific exclude file if set, otherwise the shared one
+     */
+    static String resolveExcludeFromFailureFile(String specific, String shared) {
+        return isNotBlank(specific) ? specific : shared;
+    }
+
+    /**
      * Converts the configured number of threads for the current machine.
      *
      * @param executionThreadsString the thread request

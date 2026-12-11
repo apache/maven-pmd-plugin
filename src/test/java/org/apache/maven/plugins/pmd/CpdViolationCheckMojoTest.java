@@ -26,6 +26,7 @@ import org.apache.maven.api.plugin.testing.Basedir;
 import org.apache.maven.api.plugin.testing.InjectMojo;
 import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.apache.maven.api.plugin.testing.MojoTest;
+import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.plugins.pmd.exec.CpdServiceExecutor;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.atLeastOnce;
@@ -136,5 +138,33 @@ public class CpdViolationCheckMojoTest {
                     .anyMatch(message ->
                             message.toString().equals("CPD Failure: Found 29 lines of duplicated code at locations:")));
         }
+    }
+
+    /**
+     * cpdExcludeFromFailureFile is used when the shared excludeFromFailureFile is not set.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "cpd-check", pom = "cpd-check-default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @MojoParameter(name = "targetDirectory", value = "cpd-report")
+    @MojoParameter(name = "cpdExcludeFromFailureFile", value = "${basedir}/excludes/my-exclude-cpd.properties")
+    @Test
+    public void testCpdSpecificExcludeFileIsUsed(CpdViolationCheckMojo mojo) throws Exception {
+        // this call shouldn't throw an exception, as the classes with duplications have been excluded
+        mojo.execute();
+    }
+
+    /**
+     * cpdExcludeFromFailureFile takes precedence over the shared excludeFromFailureFile.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "cpd-check", pom = "cpd-check-cpd-exclusions-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @MojoParameter(name = "targetDirectory", value = "cpd-report")
+    @MojoParameter(name = "cpdExcludeFromFailureFile", value = "${basedir}/excludes/does-not-exist.properties")
+    @Test
+    public void testCpdSpecificExcludeFileWinsOverShared(CpdViolationCheckMojo mojo) throws Exception {
+        // the shared file would exclude the duplications, but the specific (missing) file is used and cannot be read
+        assertThrows(MojoExecutionException.class, mojo::execute);
     }
 }

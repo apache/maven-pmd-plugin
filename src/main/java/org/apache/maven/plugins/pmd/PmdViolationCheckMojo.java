@@ -148,6 +148,16 @@ public class PmdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Violati
     private int minimumPriority = 5;
 
     /**
+     * File that lists classes and rules to be excluded from failures of the PMD goals only.
+     * Takes precedence over <code>excludeFromFailureFile</code>, which is used if this parameter is not set.
+     * Allows to configure the PMD and CPD exclude files side by side in one shared <code>&lt;configuration&gt;</code>.
+     *
+     * @since 3.29.0
+     */
+    @Parameter
+    protected String pmdExcludeFromFailureFile;
+
+    /**
      * The PMD rulesets to use. See the
      * <a href="https://docs.pmd-code.org/latest/pmd_rules_java.html">Stock Java Rulesets</a> for a
      * list of available rules.
@@ -300,7 +310,7 @@ public class PmdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Violati
             request.setSuppressMarker(suppressMarker);
             request.setBenchmarkOutputLocation(benchmark ? benchmarkOutputFilename : null);
             request.setAnalysisCacheLocation(analysisCache ? analysisCacheLocation : null);
-            request.setExcludeFromFailureFile(excludeFromFailureFile);
+            request.setExcludeFromFailureFile(getExcludeFromFailureFile());
             request.setTargetDirectory(targetDirectory.getAbsolutePath());
             request.setOutputEncoding(getOutputEncoding());
             request.setFormat(format);
@@ -384,5 +394,10 @@ public class PmdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Violati
         }
 
         return fullpath.substring(index + 1);
+    }
+
+    @Override
+    protected String getExcludeFromFailureFile() {
+        return PmdRequestSupport.resolveExcludeFromFailureFile(pmdExcludeFromFailureFile, excludeFromFailureFile);
     }
 }

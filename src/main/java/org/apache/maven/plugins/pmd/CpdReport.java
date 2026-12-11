@@ -93,6 +93,16 @@ public class CpdReport extends AbstractPmdReport {
     private boolean ignoreIdentifiers;
 
     /**
+     * File that lists classes that are allowed to duplicate to be excluded from failures of the CPD goals only.
+     * Takes precedence over <code>excludeFromFailureFile</code>, which is used if this parameter is not set.
+     * Allows to configure the CPD and PMD exclude files side by side in one shared <code>&lt;configuration&gt;</code>.
+     *
+     * @since 3.29.0
+     */
+    @Parameter(property = "cpd.excludeFromFailureFile")
+    protected String cpdExcludeFromFailureFile;
+
+    /**
      * If true, CPD ignores annotations.
      *
      * @since 3.11.0
@@ -200,7 +210,8 @@ public class CpdReport extends AbstractPmdReport {
             request.setIgnoreLiterals(ignoreLiterals);
             request.setSourceEncoding(getInputEncoding());
             request.addFiles(filesToProcess.keySet());
-            request.setExcludeFromFailureFile(excludeFromFailureFile);
+            request.setExcludeFromFailureFile(
+                    PmdRequestSupport.resolveExcludeFromFailureFile(cpdExcludeFromFailureFile, excludeFromFailureFile));
             request.setTargetDirectory(targetDirectory.getAbsolutePath());
             request.setOutputEncoding(getOutputEncoding());
             request.setFormat(format);
