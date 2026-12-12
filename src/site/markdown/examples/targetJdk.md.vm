@@ -74,9 +74,7 @@ See also [Guide to Using Toolchains](/guides/mini/guide-using-toolchains.html).
 
 # Using Maven Toolchains
 
-Since version 3.14.0 of the PMD plugin, toolchains are supported for executing PMD. This helps if the build system is running a different JDK than being used for compiling.
-
-Since version 3.29.0 of the PMD plugin, `targetJdk` is used to resolve the JDK for PMD, so that it doesn't matter anymore, which JDK version is used to run Maven and PMD.
+Since version 3.29.0 of the PMD plugin, PMD and CPD always run in the JVM that runs Maven. Toolchains only tell PMD where to find the Java platform classes for type resolution, so a toolchain JDK can be older than the Java version PMD needs to run, for example a JDK 6 toolchain used only to compile. Between versions 3.14.0 and 3.28.0, the plugin ran PMD on the toolchain JDK.
 
 To set this up, refer to the [Guide to Using Toolchains](/guides/mini/guide-using-toolchains.html), which makes use of the [Maven Toolchains Plugin](/plugins/maven-toolchains-plugin/).
 

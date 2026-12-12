@@ -329,6 +329,7 @@ public class PmdRequestSupport {
             }
         }
         if (toolchain != null) {
+            LOG.info("Toolchain in maven-pmd-plugin: {}", toolchain);
             String javaPath = toolchain.findTool("java");
 
             if (javaPath != null) {

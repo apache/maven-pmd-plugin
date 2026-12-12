@@ -19,11 +19,9 @@
 package org.apache.maven.plugins.pmd.exec;
 
 import java.io.File;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 
 /**
@@ -34,10 +32,7 @@ import java.util.Properties;
  *
  * <p>Some properties might be optional and can be <code>null</code>.
  */
-public class CpdRequest implements Serializable {
-    private static final long serialVersionUID = -7585852992660240668L;
-
-    private Map<String, String> jdkToolchain;
+public class CpdRequest {
 
     private int minimumTokens;
     private String language;
@@ -54,10 +49,6 @@ public class CpdRequest implements Serializable {
     private boolean ignoreAnnotations;
     private boolean ignoreIdentifiers;
     private boolean ignoreLiterals;
-
-    public void setJdkToolchain(Map<String, String> jdkToolchain) {
-        this.jdkToolchain = jdkToolchain;
-    }
 
     public void setMinimumTokens(int minimumTokens) {
         this.minimumTokens = minimumTokens;
@@ -101,10 +92,6 @@ public class CpdRequest implements Serializable {
 
     public void setReportOutputDirectory(String reportOutputDirectory) {
         this.reportOutputDirectory = reportOutputDirectory;
-    }
-
-    public Map<String, String> getJdkToolchain() {
-        return jdkToolchain;
     }
 
     public int getMinimumTokens() {

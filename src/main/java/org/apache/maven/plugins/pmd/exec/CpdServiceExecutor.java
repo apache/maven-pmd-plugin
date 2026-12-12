@@ -61,11 +61,6 @@ public class CpdServiceExecutor extends ServiceExecutor {
             Thread.currentThread().setContextClassLoader(CpdExecutor.class.getClassLoader());
             CpdExecutor executor = new CpdExecutor(request);
 
-            String javaExecutable = getJavaExecutable(request.getJdkToolchain());
-            if (javaExecutable != null) {
-                return executor.fork(javaExecutable);
-            }
-
             return executor.run();
         } finally {
             Thread.currentThread().setContextClassLoader(origLoader);
