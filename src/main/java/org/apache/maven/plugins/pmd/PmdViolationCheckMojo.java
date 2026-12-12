@@ -317,7 +317,6 @@ public class PmdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Violati
             request.setSkipPmdError(skipPmdError);
             // no site report: the XML result file is not copied into the report output directory
             request.setIncludeXmlInReports(false);
-            request.setJdkToolchain(getJdkToolchain());
             request.setExecutionThreads(PmdRequestSupport.numThreads(executionThreads));
 
             serviceExecutor.execute(request);

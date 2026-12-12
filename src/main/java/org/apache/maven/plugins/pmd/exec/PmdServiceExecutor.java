@@ -69,11 +69,6 @@ public class PmdServiceExecutor extends ServiceExecutor {
         try {
             Thread.currentThread().setContextClassLoader(PmdExecutor.class.getClassLoader());
             PmdExecutor executor = new PmdExecutor(request);
-
-            String javaExecutable = getJavaExecutable(request.getJdkToolchain());
-            if (javaExecutable != null) {
-                return executor.fork(javaExecutable);
-            }
             return executor.run();
         } finally {
             Thread.currentThread().setContextClassLoader(origLoader);

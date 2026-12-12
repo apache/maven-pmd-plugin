@@ -45,6 +45,12 @@ abstract class ServiceExecutor {
         this.sessionProvider = sessionProvider;
     }
 
+    /**
+     * Finds the JDK toolchain whose Java platform classes are used for type resolution.
+     *
+     * @param jdkToolchain the configured jdk toolchain requirements, might be <code>null</code>
+     * @return the toolchain, or <code>null</code> if there is none
+     */
     public final Toolchain getToolchain(Map<String, String> jdkToolchain) {
         Toolchain tc = null;
 
@@ -63,14 +69,5 @@ abstract class ServiceExecutor {
         }
 
         return tc;
-    }
-
-    protected String getJavaExecutable(Map<String, String> jdkToolchain) {
-        Toolchain tc = getToolchain(jdkToolchain);
-        if (tc != null) {
-            LOG.info("Toolchain in maven-pmd-plugin: {}", tc);
-            return tc.findTool("java"); // NOI18N
-        }
-        return null;
     }
 }
