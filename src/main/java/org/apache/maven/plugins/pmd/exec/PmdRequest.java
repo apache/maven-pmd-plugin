@@ -19,11 +19,9 @@
 package org.apache.maven.plugins.pmd.exec;
 
 import java.io.File;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Data object to store all configuration options needed to execute PMD
@@ -33,10 +31,7 @@ import java.util.Map;
  *
  * <p>Some properties might be optional and can be <code>null</code>.
  */
-public class PmdRequest implements Serializable {
-    private static final long serialVersionUID = -6324416880563476455L;
-
-    private Map<String, String> jdkToolchain;
+public class PmdRequest {
 
     private String language;
     private String languageVersion;
@@ -77,10 +72,6 @@ public class PmdRequest implements Serializable {
         } else {
             this.language = language;
         }
-    }
-
-    public void setJdkToolchain(Map<String, String> jdkToolchain) {
-        this.jdkToolchain = jdkToolchain;
     }
 
     public void setMinimumPriority(int minimumPriority) {
@@ -145,10 +136,6 @@ public class PmdRequest implements Serializable {
 
     public void setExcludeFromFailureFile(String excludeFromFailureFile) {
         this.excludeFromFailureFile = excludeFromFailureFile;
-    }
-
-    public Map<String, String> getJdkToolchain() {
-        return jdkToolchain;
     }
 
     public String getLanguage() {

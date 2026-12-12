@@ -203,9 +203,10 @@ public abstract class AbstractPmdReport extends AbstractMavenReport {
 
     /**
      * <p>
-     * Allow for configuration of the jvm used to run PMD via maven toolchains.
-     * This permits a configuration where the project is built with one jvm and PMD is executed with another.
+     * Selects the JDK toolchain whose Java platform classes PMD uses for type resolution.
      * This overrules the toolchain selected by the maven-toolchain-plugin.
+     * PMD and CPD always run in the JVM that runs Maven, whatever toolchain is selected.
+     * The CPD goals ignore this parameter.
      * </p>
      *
      * <p>Examples:</p>

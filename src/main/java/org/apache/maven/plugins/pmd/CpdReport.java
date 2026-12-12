@@ -217,7 +217,6 @@ public class CpdReport extends AbstractPmdReport {
             request.setFormat(format);
             request.setIncludeXmlInReports(includeXmlInReports);
             request.setReportOutputDirectory(getReportOutputDirectory().getAbsolutePath());
-            request.setJdkToolchain(getJdkToolchain());
 
             cpdResult = serviceExecutor.execute(request);
         } catch (UnsupportedEncodingException e) {

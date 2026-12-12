@@ -419,7 +419,6 @@ public class PmdReport extends AbstractPmdReport {
         request.setSkipPmdError(skipPmdError);
         request.setIncludeXmlInReports(includeXmlInReports);
         request.setReportOutputDirectory(getReportOutputDirectory().getAbsolutePath());
-        request.setJdkToolchain(getJdkToolchain());
         request.setExecutionThreads(PmdRequestSupport.numThreads(executionThreads));
 
         pmdResult = serviceExecutor.execute(request);
