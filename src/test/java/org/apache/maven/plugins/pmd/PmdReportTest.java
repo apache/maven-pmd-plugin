@@ -25,6 +25,8 @@ import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Locale;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -83,21 +85,21 @@ public class PmdReportTest {
     public void testDefaultConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the PMD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // check if the rulesets, that have been applied, have been copied
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(),
                 "target/test/unit/default-configuration/target/pmd/rulesets/001-maven-pmd-plugin-default.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
         // check if there's a link to the JXR files
         String str = readFile(generatedReport);
@@ -138,11 +140,11 @@ public class PmdReportTest {
     public void testDefaultConfigurationNotRenderRuleViolationPriority(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         String str = readFile(generatedReport);
 
@@ -157,11 +159,11 @@ public class PmdReportTest {
     public void testDefaultConfigurationNoRenderViolationsByPriority(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         String str = readFile(generatedReport);
 
@@ -181,9 +183,9 @@ public class PmdReportTest {
         mojo.execute();
 
         // check if the PMD analysis cache file has been generated
-        File cacheFile =
-                new File(getBasedir(), "target/test/unit/pmd-with-analysis-cache-plugin-config/target/pmd/pmd.cache");
-        assertTrue(cacheFile.exists());
+        Path cacheFile =
+                Paths.get(getBasedir(), "target/test/unit/pmd-with-analysis-cache-plugin-config/target/pmd/pmd.cache");
+        assertTrue(Files.exists(cacheFile));
     }
 
     @Basedir("/unit/default-configuration")
@@ -193,34 +195,34 @@ public class PmdReportTest {
     public void testJavascriptConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the PMD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // these are the rulesets, that have been applied...
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/001-bestpractices.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
         generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/002-codestyle.xml");
-        assertTrue(generatedFile.exists());
+                Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/002-codestyle.xml");
+        assertTrue(Files.exists(generatedFile));
 
-        generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-errorprone.xml");
-        assertTrue(generatedFile.exists());
+        generatedFile = Paths.get(
+                getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-errorprone.xml");
+        assertTrue(Files.exists(generatedFile));
 
         String str = readFile(generatedReport);
         assertTrue(str.contains("Avoid using global variables"));
 
         // the violation is also part of the xml report, which is what the check goal evaluates
-        generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
         assertTrue(readFile(generatedFile, StandardCharsets.UTF_8).contains("GlobalVariable"));
     }
 
@@ -271,33 +273,33 @@ public class PmdReportTest {
 
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the PMD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // the resolved and extracted rulesets
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/001-bestpractices.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
         generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/002-codestyle.xml");
-        assertTrue(generatedFile.exists());
+                Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/002-codestyle.xml");
+        assertTrue(Files.exists(generatedFile));
 
-        generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-errorprone.xml");
-        assertTrue(generatedFile.exists());
+        generatedFile = Paths.get(
+                getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-errorprone.xml");
+        assertTrue(Files.exists(generatedFile));
 
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(),
                 "target/test/unit/default-configuration/target/pmd/rulesets/004-export_format_pmd_language_java_name_Sonar_2520way.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
         // check if there's a link to the JXR files
         String str = readFile(generatedReport);
@@ -327,20 +329,20 @@ public class PmdReportTest {
     public void testCustomConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check the generated files
-        File generatedFile = new File(getBasedir(), "target/test/unit/custom-configuration/target/pmd.csv");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/pmd.csv");
+        assertTrue(Files.exists(generatedFile));
 
         // 001-maven-pmd-plugin-default.xml is also generated, so we get 002-custom.xml
         generatedFile =
-                new File(getBasedir(), "target/test/unit/custom-configuration/target/pmd/rulesets/002-custom.xml");
-        assertTrue(generatedFile.exists());
+                Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/pmd/rulesets/002-custom.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // check if custom ruleset was applied
         String str = readFile(generatedReport);
@@ -361,8 +363,8 @@ public class PmdReportTest {
         assertFalse(lowerCaseContains(str, "notSoLongVariableName"));
 
         // pmd.xml is only copied into the site when includeXmlInReports is set (MPMD-80)
-        assertTrue(new File(getBasedir(), "target/test/unit/custom-configuration/target/pmd.csv").exists());
-        assertFalse(new File(outputDir, "pmd.xml").exists());
+        assertTrue(Files.exists(Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/pmd.csv")));
+        assertFalse(Files.exists(outputDir.resolve("pmd.xml")));
     }
 
     /**
@@ -377,18 +379,18 @@ public class PmdReportTest {
     public void testSkipConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertFalse(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertFalse(Files.exists(generatedReport));
 
         // verify the generated files do not exist because PMD was skipped
-        File generatedFile = new File(getBasedir(), "target/test/unit/skip-configuration/target/pmd.csv");
-        assertFalse(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/skip-configuration/target/pmd.csv");
+        assertFalse(Files.exists(generatedFile));
 
-        generatedFile = new File(getBasedir(), "target/test/unit/custom-configuration/target/custom.xml");
-        assertFalse(generatedFile.exists());
+        generatedFile = Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/custom.xml");
+        assertFalse(Files.exists(generatedFile));
 
         // the fact, the PMD execution has been skipped, should be logged
         String output = CapturingPrintStream.getOutput();
@@ -402,11 +404,11 @@ public class PmdReportTest {
     public void testSkipEmptyReportConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertFalse(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertFalse(Files.exists(generatedReport));
 
         // the fact, the PMD execution has been skipped, should be logged
         String output = CapturingPrintStream.getOutput();
@@ -420,11 +422,11 @@ public class PmdReportTest {
     public void testEmptyReportConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // verify the generated files do exist, even if there are no violations
         String str = readFile(generatedReport);
@@ -474,17 +476,18 @@ public class PmdReportTest {
     public void testIncludeXmlInReports(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // verify the pmd file is included in site
-        File generatedXmlFile = new File(getBasedir(), "target/test/unit/default-configuration/target/site/pmd.xml");
-        assertTrue(generatedXmlFile.exists());
+        Path generatedXmlFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/site/pmd.xml");
+        assertTrue(Files.exists(generatedXmlFile));
 
-        String pmdXmlTarget = readFile(new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml"));
+        String pmdXmlTarget =
+                readFile(Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml"));
         assertTrue(pmdXmlTarget.contains("</pmd>"));
 
         // check that pmd.xml file has the closing element
@@ -503,8 +506,8 @@ public class PmdReportTest {
     public void testOutputEncoding(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File generatedReport = new File(mojo.getReportOutputDirectory(), mojo.getOutputPath() + ".html");
-        assertTrue(generatedReport.exists());
+        Path generatedReport = mojo.getReportOutputDirectory().toPath().resolve(mojo.getOutputPath() + ".html");
+        assertTrue(Files.exists(generatedReport));
 
         // the file is UTF-16 encoded, so it must be decoded as such to find the ascii text
         String html = readFile(generatedReport, StandardCharsets.UTF_16);
@@ -520,17 +523,18 @@ public class PmdReportTest {
     @MojoParameter(name = "benchmark", value = "true")
     @Test
     public void testBenchmark(PmdReport mojo) throws Exception {
-        File targetDirectory = new File(getBasedir(), "target/test/unit/default-configuration/target");
-        File benchmarkFile = new File(targetDirectory, "my-own-pmd-benchmark.txt");
-        File defaultBenchmarkFile = new File(targetDirectory, "pmd-benchmark.txt");
-        FileUtils.deleteQuietly(benchmarkFile);
-        FileUtils.deleteQuietly(defaultBenchmarkFile);
-        MojoExtension.setVariableValueToObject(mojo, "benchmarkOutputFilename", benchmarkFile.getAbsolutePath());
+        Path targetDirectory = Paths.get(getBasedir(), "target/test/unit/default-configuration/target");
+        Path benchmarkFile = targetDirectory.resolve("my-own-pmd-benchmark.txt");
+        Path defaultBenchmarkFile = targetDirectory.resolve("pmd-benchmark.txt");
+        FileUtils.deleteQuietly(benchmarkFile.toFile());
+        FileUtils.deleteQuietly(defaultBenchmarkFile.toFile());
+        MojoExtension.setVariableValueToObject(
+                mojo, "benchmarkOutputFilename", benchmarkFile.toAbsolutePath().toString());
 
         mojo.execute();
 
-        assertTrue(benchmarkFile.exists());
-        assertFalse(defaultBenchmarkFile.exists());
+        assertTrue(Files.exists(benchmarkFile));
+        assertFalse(Files.exists(defaultBenchmarkFile));
     }
 
     /**
@@ -541,19 +545,19 @@ public class PmdReportTest {
     @MojoParameter(name = "siteDirectory", value = "src/site")
     @Test
     public void testNoBenchmark(PmdReport mojo) throws Exception {
-        File targetDirectory = new File(getBasedir(), "target/test/unit/default-configuration/target");
-        File benchmarkFile = new File(targetDirectory, "my-own-pmd-benchmark.txt");
+        Path targetDirectory = Paths.get(getBasedir(), "target/test/unit/default-configuration/target");
+        Path benchmarkFile = targetDirectory.resolve("my-own-pmd-benchmark.txt");
         // the default is ${project.build.directory}/pmd-benchmark.txt
-        File defaultBenchmarkFile = new File(getBasedir(), "target/pmd-benchmark.txt");
-        FileUtils.deleteQuietly(benchmarkFile);
-        FileUtils.deleteQuietly(defaultBenchmarkFile);
+        Path defaultBenchmarkFile = Paths.get(getBasedir(), "target/pmd-benchmark.txt");
+        FileUtils.deleteQuietly(benchmarkFile.toFile());
+        FileUtils.deleteQuietly(defaultBenchmarkFile.toFile());
 
         mojo.execute();
 
-        assertTrue(new File(targetDirectory, "pmd.xml").exists());
-        assertFalse(benchmarkFile.exists());
-        assertFalse(defaultBenchmarkFile.exists());
-        assertFalse(new File(targetDirectory, "pmd-benchmark.txt").exists());
+        assertTrue(Files.exists(targetDirectory.resolve("pmd.xml")));
+        assertFalse(Files.exists(benchmarkFile));
+        assertFalse(Files.exists(defaultBenchmarkFile));
+        assertFalse(Files.exists(targetDirectory.resolve("pmd-benchmark.txt")));
     }
 
     /**
@@ -590,14 +594,14 @@ public class PmdReportTest {
     @MojoParameter(name = "format", value = "html")
     @Test
     public void testFormatHtmlStillWritesXml(PmdReport mojo) throws Exception {
-        File targetDirectory = new File(getBasedir(), "target/test/unit/default-configuration/target");
-        File pmdXml = new File(targetDirectory, "pmd.xml");
-        FileUtils.deleteQuietly(pmdXml);
+        Path targetDirectory = Paths.get(getBasedir(), "target/test/unit/default-configuration/target");
+        Path pmdXml = targetDirectory.resolve("pmd.xml");
+        FileUtils.deleteQuietly(pmdXml.toFile());
 
         mojo.execute();
 
-        assertTrue(new File(mojo.getReportOutputDirectory(), mojo.getOutputPath() + ".html").exists());
-        assertTrue(pmdXml.exists());
+        assertTrue(Files.exists(mojo.getReportOutputDirectory().toPath().resolve(mojo.getOutputPath() + ".html")));
+        assertTrue(Files.exists(pmdXml));
         assertTrue(readFile(pmdXml, StandardCharsets.UTF_8).contains("</pmd>"));
     }
 
@@ -609,12 +613,12 @@ public class PmdReportTest {
     @MojoParameter(name = "siteDirectory", value = "src/site")
     @Test
     public void testRulesetsTargetDirectoryDefault(PmdReport mojo) throws Exception {
-        File rulesetsDirectory = new File(getBasedir(), "target/pmd/rulesets");
-        FileUtils.deleteQuietly(rulesetsDirectory);
+        Path rulesetsDirectory = Paths.get(getBasedir(), "target/pmd/rulesets");
+        FileUtils.deleteQuietly(rulesetsDirectory.toFile());
 
         mojo.execute();
 
-        assertTrue(new File(rulesetsDirectory, "001-maven-pmd-plugin-default.xml").exists());
+        assertTrue(Files.exists(rulesetsDirectory.resolve("001-maven-pmd-plugin-default.xml")));
     }
 
     /**
@@ -676,15 +680,15 @@ public class PmdReportTest {
     public void testSuppressMarkerConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the PMD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         String str = readFile(generatedFile);
 
@@ -708,15 +712,15 @@ public class PmdReportTest {
     public void testSuppressMarkerConfigurationWithoutRendering(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the PMD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         String str = readFile(generatedFile);
 
@@ -740,36 +744,36 @@ public class PmdReportTest {
     public void testJspConfiguration(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the PMD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // these are the rulesets, that have been applied...
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/001-bestpractices.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
         generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/002-codestyle.xml");
-        assertTrue(generatedFile.exists());
+                Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/002-codestyle.xml");
+        assertTrue(Files.exists(generatedFile));
 
         generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-design.xml");
-        assertTrue(generatedFile.exists());
+                Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-design.xml");
+        assertTrue(Files.exists(generatedFile));
+
+        generatedFile = Paths.get(
+                getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/004-errorprone.xml");
+        assertTrue(Files.exists(generatedFile));
 
         generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/004-errorprone.xml");
-        assertTrue(generatedFile.exists());
-
-        generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/005-security.xml");
-        assertTrue(generatedFile.exists());
+                Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/005-security.xml");
+        assertTrue(Files.exists(generatedFile));
 
         String str = readFile(generatedReport);
         assertTrue(str.contains("JSP file should use UTF-8 encoding"));
@@ -804,17 +808,17 @@ public class PmdReportTest {
     public void testPMDProcessingErrorWithDetailsSkipped(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         String output = CapturingPrintStream.getOutput();
         assertTrue(output.contains("There is 1 PMD processing error:"), output);
 
-        File generatedFile = new File(getBasedir(), "target/test/unit/parse-error/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/parse-error/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // The parse exception must be in the XML report
         String xml = readFile(generatedFile);
@@ -834,17 +838,17 @@ public class PmdReportTest {
     public void testPMDProcessingErrorWithDetailsNoReport(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         String output = CapturingPrintStream.getOutput();
         assertTrue(output.contains("There is 1 PMD processing error:"), output);
 
-        File generatedFile = new File(getBasedir(), "target/test/unit/parse-error/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/parse-error/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // The parse exception must be in the XML report
         String xml = readFile(generatedFile);
@@ -864,8 +868,8 @@ public class PmdReportTest {
     public void testPMDExcludeRootsShouldExcludeSubdirectories(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File generatedFile = new File(getBasedir(), "target/test/unit/exclude-roots/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/exclude-roots/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
         String str = readFile(generatedFile);
 
         assertTrue(str.contains("ForLoopShouldBeWhileLoop"), "Seems like all directories are excluded now");
@@ -883,8 +887,8 @@ public class PmdReportTest {
     public void testViolationExclusion(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd.xml");
+        assertTrue(Files.exists(generatedFile));
         String str = readFile(generatedFile);
 
         assertFalse(str.contains("<violation"));
@@ -910,11 +914,11 @@ public class PmdReportTest {
     public void testPmdReportCustomRulesNoExternalInfoUrl(PmdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         String str = readFile(generatedReport);
 
@@ -970,31 +974,31 @@ public class PmdReportTest {
         mojo.execute();
 
         // these are the rulesets, that have been copied to target/pmd/rulesets
-        File generatedFile = new File(
+        Path generatedFile = Paths.get(
                 getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/001-custom-rules.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/002-bestpractices.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
         generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-design.xml");
-        assertTrue(generatedFile.exists());
+                Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/003-design.xml");
+        assertTrue(Files.exists(generatedFile));
 
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(),
                 "target/test/unit/default-configuration/target/pmd/rulesets/004-export_format_pmd_language_java_name_Sonar_2520way.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
-        generatedFile =
-                new File(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/005-my-ruleset.xml");
-        assertTrue(generatedFile.exists());
+        generatedFile = Paths.get(
+                getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets/005-my-ruleset.xml");
+        assertTrue(Files.exists(generatedFile));
 
-        generatedFile = new File(
+        generatedFile = Paths.get(
                 getBasedir(),
                 "target/test/unit/default-configuration/target/pmd/rulesets/006-InProgressRuleset.xml_at_refs_2Fheads_2Fmaster.xml");
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
 
         mockServer.stop();
     }
@@ -1002,11 +1006,11 @@ public class PmdReportTest {
     /**
      * Read the contents of the specified file into a string.
      */
-    protected String readFile(File file) throws IOException {
-        return new String(Files.readAllBytes(file.toPath()));
+    protected String readFile(Path file) throws IOException {
+        return new String(Files.readAllBytes(file));
     }
 
-    private static String readFile(File file, Charset charset) throws IOException {
-        return new String(Files.readAllBytes(file.toPath()), charset);
+    private static String readFile(Path file, Charset charset) throws IOException {
+        return new String(Files.readAllBytes(file), charset);
     }
 }

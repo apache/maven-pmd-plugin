@@ -22,6 +22,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.apache.maven.api.plugin.testing.Basedir;
 import org.apache.maven.api.plugin.testing.InjectMojo;
@@ -58,9 +60,9 @@ public class ViolationCheckMojoAnalysisTest {
         assertTrue(e.getMessage().startsWith("PMD " + AbstractPmdReport.getPmdVersion() + " has found"));
 
         // the XML result file is created, even if the build fails
-        File targetDir = new File(getBasedir(), "target/test/unit/pmd-check-analysis/target");
-        File pmdXml = new File(targetDir, "pmd.xml");
-        assertTrue(pmdXml.exists());
+        Path targetDir = Paths.get(getBasedir(), "target/test/unit/pmd-check-analysis/target");
+        Path pmdXml = targetDir.resolve("pmd.xml");
+        assertTrue(Files.exists(pmdXml));
         assertTrue(readFile(pmdXml).contains("<violation"));
 
         assertNoHtmlReport(targetDir, "pmd.html");
@@ -72,8 +74,8 @@ public class ViolationCheckMojoAnalysisTest {
     public void testPmdCheckNotFailOnViolationCreatesXml(PmdViolationCheckMojo mojo) throws Exception {
         mojo.execute();
 
-        File targetDir = new File(getBasedir(), "target/test/unit/pmd-check-analysis/target");
-        assertTrue(new File(targetDir, "pmd.xml").exists());
+        Path targetDir = Paths.get(getBasedir(), "target/test/unit/pmd-check-analysis/target");
+        assertTrue(Files.exists(targetDir.resolve("pmd.xml")));
         assertNoHtmlReport(targetDir, "pmd.html");
     }
 
@@ -83,8 +85,8 @@ public class ViolationCheckMojoAnalysisTest {
     public void testPmdCheckNoFilesCreatesEmptyXml(PmdViolationCheckMojo mojo) throws Exception {
         mojo.execute();
 
-        File pmdXml = new File(getBasedir(), "target/test/unit/pmd-check-analysis/target/pmd.xml");
-        assertTrue(pmdXml.exists());
+        Path pmdXml = Paths.get(getBasedir(), "target/test/unit/pmd-check-analysis/target/pmd.xml");
+        assertTrue(Files.exists(pmdXml));
         assertFalse(readFile(pmdXml).contains("<violation"));
     }
 
@@ -95,9 +97,9 @@ public class ViolationCheckMojoAnalysisTest {
         assertTrue(e.getMessage().startsWith("CPD " + AbstractPmdReport.getPmdVersion() + " has found 1 duplicat"));
 
         // the XML result file is created, even if the build fails
-        File targetDir = new File(getBasedir(), "target/test/unit/cpd-check-analysis/target");
-        File cpdXml = new File(targetDir, "cpd.xml");
-        assertTrue(cpdXml.exists());
+        Path targetDir = Paths.get(getBasedir(), "target/test/unit/cpd-check-analysis/target");
+        Path cpdXml = targetDir.resolve("cpd.xml");
+        assertTrue(Files.exists(cpdXml));
         assertTrue(readFile(cpdXml).contains("<duplication"));
 
         assertNoHtmlReport(targetDir, "cpd.html");
@@ -109,17 +111,17 @@ public class ViolationCheckMojoAnalysisTest {
     public void testCpdCheckNoFilesCreatesEmptyXml(CpdViolationCheckMojo mojo) throws Exception {
         mojo.execute();
 
-        File cpdXml = new File(getBasedir(), "target/test/unit/cpd-check-analysis/target/cpd.xml");
-        assertTrue(cpdXml.exists());
+        Path cpdXml = Paths.get(getBasedir(), "target/test/unit/cpd-check-analysis/target/cpd.xml");
+        assertTrue(Files.exists(cpdXml));
         assertFalse(readFile(cpdXml).contains("<duplication"));
     }
 
-    private static void assertNoHtmlReport(File targetDir, String reportName) {
-        assertFalse(new File(targetDir, "site").exists(), "no site directory should be created");
-        assertFalse(new File(targetDir, reportName).exists());
+    private static void assertNoHtmlReport(Path targetDir, String reportName) {
+        assertFalse(Files.exists(targetDir.resolve("site")), "no site directory should be created");
+        assertFalse(Files.exists(targetDir.resolve(reportName)));
     }
 
-    private static String readFile(File file) throws IOException {
-        return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+    private static String readFile(Path file) throws IOException {
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }
 }

@@ -18,9 +18,10 @@
  */
 package org.apache.maven.plugins.pmd;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.apache.maven.api.plugin.testing.Basedir;
 import org.apache.maven.api.plugin.testing.InjectMojo;
@@ -50,15 +51,15 @@ public class CpdReportNoFilesTest {
     public void testDefaultConfigurationNoFiles(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(new File(generatedReport.getAbsolutePath()).exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the CPD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration-no-files/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration-no-files/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // check the contents of cpd.html
         String str = readFile(generatedReport);
@@ -75,20 +76,20 @@ public class CpdReportNoFilesTest {
     public void testIncludeXmlInReportsNoFiles(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(new File(generatedReport.getAbsolutePath()).exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the CPD files were generated
-        File generatedFile =
-                new File(getBasedir(), "target/test/unit/include-xml-in-reports-configuration-no-files/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(
+                getBasedir(), "target/test/unit/include-xml-in-reports-configuration-no-files/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // cpd.xml should have been copied to the site
-        File reportCpdXml = new File(outputDir, "cpd.xml");
-        assertTrue(reportCpdXml.exists());
+        Path reportCpdXml = outputDir.resolve("cpd.xml");
+        assertTrue(Files.exists(reportCpdXml));
     }
 
     @InjectMojo(goal = "cpd", pom = "cpd-skip-empty-report-plugin-config.xml")
@@ -97,15 +98,15 @@ public class CpdReportNoFilesTest {
     public void testSkipEmptyReportConfiguration(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertFalse(new File(generatedReport.getAbsolutePath()).exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertFalse(Files.exists(generatedReport));
 
         // the (empty) cpd.xml file still needs to be created for the check mojo.
-        File generatedFile = new File(getBasedir(), "target/test/unit/skip-empty-report-no-files/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/skip-empty-report-no-files/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         String output = CapturingPrintStream.getOutput();
         assertFalse(output.contains("[WARNING] No files to analyze.")); // this log message comes from PMD.
@@ -118,7 +119,7 @@ public class CpdReportNoFilesTest {
     /**
      * Read the contents of the specified file into a string.
      */
-    protected String readFile(File file) throws IOException {
-        return new String(Files.readAllBytes(file.toPath()));
+    protected String readFile(Path file) throws IOException {
+        return new String(Files.readAllBytes(file));
     }
 }
