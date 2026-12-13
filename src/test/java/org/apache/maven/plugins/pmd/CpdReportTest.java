@@ -21,7 +21,6 @@ package org.apache.maven.plugins.pmd;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -82,15 +81,15 @@ public class CpdReportTest {
     public void testDefaultConfiguration(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(new File(generatedReport.getAbsolutePath()).exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the CPD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         // check the contents of cpd.html
         String str = readFile(generatedReport);
@@ -111,10 +110,10 @@ public class CpdReportTest {
         mojo.execute();
 
         // check if the CPD files were generated
-        File xmlFile = new File(getBasedir(), "target/test/unit/custom-configuration/target/cpd.xml");
-        assertTrue(new File(xmlFile.getAbsolutePath()).exists());
-        File txtFile = new File(getBasedir(), "target/test/unit/custom-configuration/target/cpd.txt");
-        assertTrue(new File(txtFile.getAbsolutePath()).exists());
+        Path xmlFile = Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/cpd.xml");
+        assertTrue(Files.exists(xmlFile));
+        Path txtFile = Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/cpd.txt");
+        assertTrue(Files.exists(txtFile));
 
         // check the contents of cpd.txt
         String str = readFile(txtFile);
@@ -134,15 +133,15 @@ public class CpdReportTest {
     public void testCustomConfiguration(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(generatedReport.exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport));
 
         // check if the CPD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/custom-configuration/target/cpd.csv");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/cpd.csv");
+        assertTrue(Files.exists(generatedFile));
 
         String str = readFile(generatedReport);
         // Contents that should NOT be in the report
@@ -154,7 +153,7 @@ public class CpdReportTest {
         assertTrue(lowerCaseContains(str, "private String unusedMethod("));
 
         // cpd.xml is only copied into the site when includeXmlInReports is set (MPMD-80)
-        assertFalse(new File(outputDir, "cpd.xml").exists());
+        assertFalse(Files.exists(outputDir.resolve("cpd.xml")));
     }
 
     /**
@@ -183,11 +182,11 @@ public class CpdReportTest {
         mojo.execute();
 
         // check if the CPD files were generated
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-        Document pmdCpdDocument = builder.parse(generatedFile);
+        Document pmdCpdDocument = builder.parse(generatedFile.toFile());
         assertNotNull(pmdCpdDocument);
 
         String str = readFile(generatedFile);
@@ -209,18 +208,18 @@ public class CpdReportTest {
     public void testIncludeXmlInReports(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
 
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-        Document pmdCpdDocument = builder.parse(generatedFile);
+        Document pmdCpdDocument = builder.parse(generatedFile.toFile());
         assertNotNull(pmdCpdDocument);
 
         String str = readFile(generatedFile);
         assertTrue(str.contains("</pmd-cpd>"));
 
-        File siteReport = new File(getBasedir(), "target/test/unit/default-configuration/target/site/cpd.xml");
-        assertTrue(new File(siteReport.getAbsolutePath()).exists());
+        Path siteReport = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/site/cpd.xml");
+        assertTrue(Files.exists(siteReport));
         String siteReportContent = readFile(siteReport);
         assertTrue(siteReportContent.contains("</pmd-cpd>"));
         assertEquals(str, siteReportContent);
@@ -233,11 +232,11 @@ public class CpdReportTest {
     public void testSkipEmptyReportConfiguration(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertFalse(new File(generatedReport.getAbsolutePath()).exists());
+        Path generatedReport = outputDir.resolve(filename);
+        assertFalse(Files.exists(generatedReport));
     }
 
     @Basedir("/unit/empty-report")
@@ -247,13 +246,11 @@ public class CpdReportTest {
     public void testEmptyReportConfiguration(CpdReport mojo) throws Exception {
         mojo.execute();
 
-        File outputDir = mojo.getReportOutputDirectory();
+        Path outputDir = mojo.getReportOutputDirectory().toPath();
         String filename = mojo.getOutputPath() + ".html";
 
-        File generatedReport = new File(outputDir, filename);
-        assertTrue(
-                new File(generatedReport.getAbsolutePath()).exists(),
-                generatedReport.getAbsolutePath() + " does not exist");
+        Path generatedReport = outputDir.resolve(filename);
+        assertTrue(Files.exists(generatedReport), generatedReport.toAbsolutePath() + " does not exist");
 
         String str = readFile(generatedReport);
         assertFalse(lowerCaseContains(str, "Hello.java"));
@@ -273,8 +270,8 @@ public class CpdReportTest {
             mojo.execute();
 
             // check if the CPD files were generated
-            File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-            assertTrue(generatedFile.exists());
+            Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+            assertTrue(Files.exists(generatedFile));
             String str = readFile(generatedFile);
             assertTrue(lowerCaseContains(str, "AppSample.java"));
         } finally {
@@ -290,8 +287,8 @@ public class CpdReportTest {
         mojo.execute();
 
         // verify the generated file exists and violations are reported
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
         String str = readFile(generatedFile);
         assertTrue(lowerCaseContains(str, "Sample.js"));
         assertTrue(lowerCaseContains(str, "SampleDup.js"));
@@ -306,15 +303,15 @@ public class CpdReportTest {
     @MojoParameter(name = "skip", value = "true")
     @Test
     public void testSkipConfiguration(CpdReport mojo) throws Exception {
-        File cpdXml = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        File generatedReport = new File(mojo.getReportOutputDirectory(), mojo.getOutputPath() + ".html");
-        FileUtils.deleteQuietly(cpdXml);
-        FileUtils.deleteQuietly(generatedReport);
+        Path cpdXml = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        Path generatedReport = mojo.getReportOutputDirectory().toPath().resolve(mojo.getOutputPath() + ".html");
+        FileUtils.deleteQuietly(cpdXml.toFile());
+        FileUtils.deleteQuietly(generatedReport.toFile());
 
         mojo.execute();
 
-        assertFalse(cpdXml.exists());
-        assertFalse(generatedReport.exists());
+        assertFalse(Files.exists(cpdXml));
+        assertFalse(Files.exists(generatedReport));
 
         // the fact, the CPD execution has been skipped, should be logged
         String output = CapturingPrintStream.getOutput();
@@ -330,13 +327,13 @@ public class CpdReportTest {
     @MojoParameter(name = "format", value = "html")
     @Test
     public void testFormatHtmlStillWritesXml(CpdReport mojo) throws Exception {
-        File cpdXml = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        FileUtils.deleteQuietly(cpdXml);
+        Path cpdXml = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        FileUtils.deleteQuietly(cpdXml.toFile());
 
         mojo.execute();
 
-        assertTrue(new File(mojo.getReportOutputDirectory(), mojo.getOutputPath() + ".html").exists());
-        assertTrue(cpdXml.exists());
+        assertTrue(Files.exists(mojo.getReportOutputDirectory().toPath().resolve(mojo.getOutputPath() + ".html")));
+        assertTrue(Files.exists(cpdXml));
         assertTrue(readFile(cpdXml, StandardCharsets.UTF_8).contains("</pmd-cpd>"));
     }
 
@@ -348,12 +345,12 @@ public class CpdReportTest {
     @MojoParameter(name = "siteDirectory", value = "src/site")
     @Test
     public void testCpdCSharpConfiguration(CpdReport mojo) throws Exception {
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        FileUtils.deleteQuietly(generatedFile);
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        FileUtils.deleteQuietly(generatedFile.toFile());
 
         mojo.execute();
 
-        assertTrue(generatedFile.exists());
+        assertTrue(Files.exists(generatedFile));
         String str = readFile(generatedFile, StandardCharsets.UTF_8);
         assertEquals(1, StringUtils.countMatches(str, "<duplication"));
 
@@ -374,8 +371,8 @@ public class CpdReportTest {
         mojo.execute();
 
         // verify the generated file exists and violations are reported
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
         String str = readFile(generatedFile);
         assertTrue(lowerCaseContains(str, "sample.jsp"));
         assertTrue(lowerCaseContains(str, "sampleDup.jsp"));
@@ -389,8 +386,8 @@ public class CpdReportTest {
         mojo.execute();
 
         // verify the generated file exists and no duplications are reported
-        File generatedFile = new File(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
-        assertTrue(generatedFile.exists());
+        Path generatedFile = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/cpd.xml");
+        assertTrue(Files.exists(generatedFile));
         String str = readFile(generatedFile);
         assertEquals(0, StringUtils.countMatches(str, "<duplication"));
     }
@@ -430,11 +427,11 @@ public class CpdReportTest {
     /**
      * Read the contents of the specified file into a string.
      */
-    protected String readFile(File file) throws IOException {
-        return new String(Files.readAllBytes(file.toPath()));
+    protected String readFile(Path file) throws IOException {
+        return new String(Files.readAllBytes(file));
     }
 
-    private static String readFile(File file, Charset charset) throws IOException {
-        return new String(Files.readAllBytes(file.toPath()), charset);
+    private static String readFile(Path file, Charset charset) throws IOException {
+        return new String(Files.readAllBytes(file), charset);
     }
 }
