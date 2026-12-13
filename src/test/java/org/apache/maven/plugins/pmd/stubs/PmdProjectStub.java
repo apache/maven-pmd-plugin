@@ -19,9 +19,10 @@
 package org.apache.maven.plugins.pmd.stubs;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,7 +40,7 @@ public abstract class PmdProjectStub extends MavenProjectStub {
     public PmdProjectStub(String dir) throws XmlPullParserException, IOException {
         MavenXpp3Reader pomReader = new MavenXpp3Reader();
 
-        try (InputStream in = new FileInputStream(getBasedir() + "/" + getPOM())) {
+        try (InputStream in = Files.newInputStream(Paths.get(getBasedir() + "/" + getPOM()))) {
             Model model = pomReader.read(in);
 
             setModel(model);
