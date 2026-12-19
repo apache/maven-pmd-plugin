@@ -20,11 +20,8 @@ package org.apache.maven.plugins.pmd.exec;
 
 import java.io.Closeable;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
 import java.io.Writer;
@@ -61,71 +58,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Executes PMD with the configuration provided via {@link PmdRequest}.
  */
-public class PmdExecutor extends Executor {
+public class PmdExecutor {
     private static final Logger LOG = LoggerFactory.getLogger(PmdExecutor.class);
-
-    public PmdResult fork(String javaExecutable) throws MavenReportException {
-        File basePmdDir = new File(request.getTargetDirectory(), "pmd");
-        basePmdDir.mkdirs();
-        File pmdRequestFile = new File(basePmdDir, "pmdrequest.bin");
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(pmdRequestFile))) {
-            out.writeObject(request);
-        } catch (IOException e) {
-            throw new MavenReportException(e.getMessage(), e);
-        }
-
-        String classpath = buildClasspath();
-        ProcessBuilder pb = new ProcessBuilder();
-        // note: using env variable instead of -cp cli arg to avoid length limitations under Windows
-        pb.environment().put("CLASSPATH", classpath);
-        pb.command().add(javaExecutable);
-        pb.command().add(PmdExecutor.class.getName());
-        pb.command().add(pmdRequestFile.getAbsolutePath());
-
-        LOG.debug("Executing: CLASSPATH={}, command={}", classpath, pb.command());
-        try {
-            final Process p = pb.start();
-            // Note: can't use pb.inheritIO(), since System.out/System.err has been modified after process start
-            // and inheritIO would only inherit file handles, not the changed streams.
-            ProcessStreamHandler.start(p.getInputStream(), System.out);
-            ProcessStreamHandler.start(p.getErrorStream(), System.err);
-            int exit = p.waitFor();
-            LOG.debug("PmdExecutor exit code: {}", exit);
-            if (exit != 0) {
-                throw new MavenReportException("PmdExecutor exited with exit code " + exit);
-            }
-            return new PmdResult(new File(request.getTargetDirectory(), "pmd.xml"), request.getOutputEncoding());
-        } catch (IOException e) {
-            throw new MavenReportException(e.getMessage(), e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new MavenReportException(e.getMessage(), e);
-        }
-    }
-
-    /**
-     * Execute PMD analysis from CLI.
-     *
-     * <p>
-     * Single arg with the filename to the serialized {@link PmdRequest}.
-     *
-     * <p>
-     * Exit-code: 0 = success, 1 = failure in executing.
-     *
-     * @param args
-     */
-    public static void main(String[] args) {
-        File requestFile = new File(args[0]);
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(requestFile))) {
-            PmdRequest request = (PmdRequest) in.readObject();
-            PmdExecutor pmdExecutor = new PmdExecutor(request);
-            pmdExecutor.run();
-            System.exit(0);
-        } catch (IOException | ClassNotFoundException | MavenReportException e) {
-            LOG.error(e.getMessage(), e);
-        }
-        System.exit(1);
-    }
 
     private final PmdRequest request;
 
