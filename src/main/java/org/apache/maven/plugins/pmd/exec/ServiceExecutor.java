@@ -20,6 +20,11 @@ package org.apache.maven.plugins.pmd.exec;
 
 import javax.inject.Provider;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 
@@ -63,6 +68,25 @@ abstract class ServiceExecutor {
         }
 
         return tc;
+    }
+
+    /**
+     * Copies a result file to the additionally requested output file, creating missing parent directories
+     * and overwriting an existing file.
+     *
+     * @param source the result file written by the analysis
+     * @param outputFile the additional output file, nothing is copied if <code>null</code>
+     * @throws IOException if the file can't be copied
+     */
+    protected static void copyToOutputFile(File source, File outputFile) throws IOException {
+        if (outputFile == null) {
+            return;
+        }
+        Path target = outputFile.toPath();
+        if (target.getParent() != null) {
+            Files.createDirectories(target.getParent());
+        }
+        Files.copy(source.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
     }
 
     protected String getJavaExecutable(Map<String, String> jdkToolchain) {

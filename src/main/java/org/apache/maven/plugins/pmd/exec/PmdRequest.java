@@ -59,6 +59,7 @@ public class PmdRequest implements Serializable {
     private boolean includeXmlInReports;
     private String reportOutputDirectory;
     private Integer executionThreads;
+    private File outputFile;
 
     /**
      * Configure language and language version.
@@ -225,6 +226,14 @@ public class PmdRequest implements Serializable {
 
     public String getExcludeFromFailureFile() {
         return excludeFromFailureFile;
+    }
+
+    public File getOutputFile() {
+        return outputFile;
+    }
+
+    public void setOutputFile(File outputFile) {
+        this.outputFile = outputFile;
     }
 
     public Integer getExecutionThreads() {
