@@ -19,8 +19,9 @@
 package org.apache.maven.plugins.pmd;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -53,7 +54,7 @@ public class ExcludeViolationsFromFile implements ExcludeFromFile<Violation> {
             return;
         }
         final Properties props = new Properties();
-        try (FileInputStream fileInputStream = new FileInputStream(excludeFromFailureFile)) {
+        try (InputStream fileInputStream = Files.newInputStream(file.toPath())) {
             props.load(fileInputStream);
         } catch (final IOException e) {
             throw new MojoExecutionException("Cannot load properties file " + excludeFromFailureFile, e);

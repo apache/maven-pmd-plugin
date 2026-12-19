@@ -37,6 +37,7 @@ import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.project.MavenProject;
+import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.ArtifactTypeRegistry;
@@ -55,11 +56,10 @@ public class ConfigurationService {
 
     private final Provider<MavenSession> sessionProvider;
 
-    private final org.eclipse.aether.RepositorySystem repositorySystem;
+    private final RepositorySystem repositorySystem;
 
     @Inject
-    public ConfigurationService(
-            Provider<MavenSession> sessionProvider, org.eclipse.aether.RepositorySystem repositorySystem) {
+    public ConfigurationService(Provider<MavenSession> sessionProvider, RepositorySystem repositorySystem) {
         this.sessionProvider = sessionProvider;
         this.repositorySystem = repositorySystem;
     }
