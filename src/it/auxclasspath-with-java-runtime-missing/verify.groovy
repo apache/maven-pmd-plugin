@@ -31,5 +31,4 @@ for (String line : buildLog.readLines()) {
 auxclasspathLog = auxclasspathLog.replaceAll('\\\\', '/')
 
 assert 1 == auxclasspathLog.count('[DEBUG] Using aux classpath:')
-assert 1 == auxclasspathLog.count('[WARNING] Adding current java runtime')
-assert 1 == auxclasspathLog.count('lib/jrt-fs.jar to aux classpath')
+assert 1 == auxclasspathLog.count('[DEBUG] Couldn\'t find java runtime classes via toolchain configuration.')
