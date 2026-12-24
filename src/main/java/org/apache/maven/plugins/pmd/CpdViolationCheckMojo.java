@@ -160,7 +160,6 @@ public class CpdViolationCheckMojo extends AbstractPmdViolationCheckMojo<Duplica
             request.setFormat(format);
             // no site report: the XML result file is not copied into the report output directory
             request.setIncludeXmlInReports(false);
-            request.setJdkToolchain(getJdkToolchain());
 
             serviceExecutor.execute(request);
         } catch (MavenReportException e) {

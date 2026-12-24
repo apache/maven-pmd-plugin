@@ -76,6 +76,7 @@ Upgrading Notes
 
 - Starting with Maven PMD Plugin 3.29.0, the check goals (`check`, `cpd-check`, `aggregate-pmd-check`, `aggregate-cpd-check`) execute PMD/CPD themselves and don't fork the report goals (`pmd`, `cpd`, `aggregate-pmd`, `aggregate-cpd`) anymore. They always create the XML result files (`pmd.xml`, `cpd.xml`) in `targetDirectory`, which can be consumed by other tools, but no HTML reports anymore. The HTML reports are only created by the report goals, e.g. during site generation. If you configured PMD/CPD only for the report goals, make sure the configuration is also available to the check goals, e.g. by configuring it on plugin level. See [Usage](./usage.html).
 - Starting with Maven PMD Plugin 3.29.0, the plugin automatically uses the value of `targetJdk` to resolve the Java platform classes via a matching toolchain. For [type resolution](pmd-mojo.html#typeResolution), PMD reads the class files of both dependencies and the Java platform. If the wrong Java platform is selected, this might result in false positive and/or false negative violations. It is therefore important to have a toolchain configured with a version matching targetJdk. See [Target JDK and Toolchains](./examples/targetJdk.html).
+- Starting with Maven PMD Plugin 3.29.0, PMD and CPD always run in the JVM that runs Maven, also when a JDK toolchain is configured. The toolchain is only used to find the Java platform classes for type resolution, so it may be a JDK too old to run PMD itself.
 
 #[[### 3.22.0]]#
 
