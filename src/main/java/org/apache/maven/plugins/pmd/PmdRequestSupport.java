@@ -349,22 +349,17 @@ public class PmdRequestSupport {
             }
         }
 
-        // Always apply fallback (in case of no or invalid toolchain) to avoid an additional warning
-        // from PMD itself.
-        //
-        // The fallback is to use to current runtime - this might be the wrong java version for targetJdk,
-        // but preserves old (pre 3.29.0) behavior.
-        Path javaHome = Paths.get(System.getProperty("java.home"));
-        Path runtimeJar = findJavaRuntimeJar(javaHome);
-        if (runtimeJar != null) {
-            LOG.warn(
-                    "Adding current java runtime classes from {} to aux classpath."
-                            + " Please make sure to configure a toolchain for java version {}"
-                            + " in your toolchains.xml. See also <https://maven.apache.org/plugins/maven-pmd-plugin/examples/targetJdk.html>.",
-                    runtimeJar,
-                    targetJdk);
-            return Collections.singletonList(runtimeJar.toString());
-        }
+        // There is no toolchain configured or the toolchain config is invalid. In that case we let PMD fallback
+        // to the current runtime and provide no explicit java runtime jars for the aux classpath.
+        // This might be the wrong java version for targetJdk, but PMD might also be able to use
+        // cross-version symbols (ct.sym, since PMD 7.31.0).
+        // We just log debug here: This situation might be corrected by providing a proper toolchain
+        // configuration, but it is not needed anymore with PMD 7.31.0.
+        LOG.debug(
+                "Couldn't find java runtime classes via toolchain configuration. PMD might warn about"
+                        + " improper aux classpath. Please make sure to configure a toolchain for java version {}"
+                        + " in your toolchains.xml. See also <https://maven.apache.org/plugins/maven-pmd-plugin/examples/targetJdk.html>.",
+                targetJdk);
         return Collections.emptyList();
     }
 
