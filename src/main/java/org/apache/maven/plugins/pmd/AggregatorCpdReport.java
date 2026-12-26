@@ -26,7 +26,7 @@ import org.codehaus.plexus.i18n.I18N;
 
 /**
  * Creates a report for PMD's Copy/Paste Detector (CPD) tool in an <b>aggregator</b> project.
- * It can also generate a cpd results file in any of these formats: xml, csv or txt.
+ * It can also generate a cpd results file in any of these formats: xml, csv, txt or sarif.
  *
  * <p>See <a href="https://docs.pmd-code.org/latest/pmd_userdocs_cpd.html">Finding duplicated code</a>
  * for more details.

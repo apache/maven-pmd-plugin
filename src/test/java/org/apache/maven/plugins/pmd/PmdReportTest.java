@@ -29,6 +29,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import net.sourceforge.pmd.renderers.Renderer;
@@ -366,6 +368,37 @@ public class PmdReportTest {
         // pmd.xml is only copied into the site when includeXmlInReports is set (MPMD-80)
         assertTrue(Files.exists(Paths.get(getBasedir(), "target/test/unit/custom-configuration/target/pmd.csv")));
         assertFalse(Files.exists(outputDir.resolve("pmd.xml")));
+    }
+
+    /**
+     * GH-712: the SARIF report is always written in UTF-8, regardless of the output encoding.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "pmd", pom = "default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @MojoParameter(name = "format", value = "sarif")
+    @MojoParameter(name = "outputEncoding", value = "UTF-16")
+    @Test
+    public void testSarifFormat(PmdReport mojo) throws Exception {
+        Path targetDir = Paths.get(getBasedir(), "target/test/unit/default-configuration/target");
+        Path sarifFile = targetDir.resolve("pmd.sarif.json");
+        FileUtils.deleteQuietly(sarifFile.toFile());
+
+        mojo.execute();
+
+        // the xml report is still created, using the configured output encoding
+        assertTrue(
+                readFile(targetDir.resolve("pmd.xml"), StandardCharsets.UTF_16).contains("</pmd>"));
+
+        JsonNode sarif = new ObjectMapper().readTree(readFile(sarifFile, StandardCharsets.UTF_8));
+        assertEquals("2.1.0", sarif.path("version").asText());
+        JsonNode run = sarif.path("runs").path(0);
+        assertEquals("PMD", run.path("tool").path("driver").path("name").asText());
+        assertFalse(run.path("results").isEmpty());
+        for (JsonNode result : run.path("results")) {
+            JsonNode location = result.path("locations").path(0).path("physicalLocation");
+            assertTrue(location.path("artifactLocation").path("uri").asText().endsWith(".java"));
+        }
     }
 
     /**

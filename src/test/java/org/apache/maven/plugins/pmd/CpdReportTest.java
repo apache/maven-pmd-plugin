@@ -29,6 +29,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.api.plugin.testing.Basedir;
@@ -121,6 +123,37 @@ public class CpdReportTest {
         assertFalse(lowerCaseContains(str, "public static void main( String[] args )"));
         // Contents that should be in the report
         assertTrue(lowerCaseContains(str, "public void duplicateMethod( int i )"));
+    }
+
+    /**
+     * GH-712: the SARIF report is always written in UTF-8, regardless of the output encoding.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "cpd", pom = "cpd-default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @MojoParameter(name = "format", value = "sarif")
+    @MojoParameter(name = "outputEncoding", value = "UTF-16")
+    @Test
+    public void testSarifFormat(CpdReport mojo) throws Exception {
+        Path targetDir = Paths.get(getBasedir(), "target/test/unit/default-configuration/target");
+        Path sarifFile = targetDir.resolve("cpd.sarif.json");
+        FileUtils.deleteQuietly(sarifFile.toFile());
+
+        mojo.execute();
+
+        // the xml report is still created, using the configured output encoding
+        assertTrue(
+                readFile(targetDir.resolve("cpd.xml"), StandardCharsets.UTF_16).contains("</pmd-cpd>"));
+
+        JsonNode sarif = new ObjectMapper().readTree(readFile(sarifFile, StandardCharsets.UTF_8));
+        assertEquals("2.1.0", sarif.path("version").asText());
+        JsonNode run = sarif.path("runs").path(0);
+        assertEquals("CPD", run.path("tool").path("driver").path("name").asText());
+        assertFalse(run.path("results").isEmpty());
+        for (JsonNode result : run.path("results")) {
+            JsonNode location = result.path("locations").path(0).path("physicalLocation");
+            assertTrue(location.path("artifactLocation").path("uri").asText().endsWith(".java"));
+        }
     }
 
     /**
