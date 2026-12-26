@@ -82,7 +82,7 @@ under the License.
 
   <properties>
     <mavenVersion>3.9.16</mavenVersion>
-    <pmdVersion>7.30.0</pmdVersion>
+    <pmdVersion>7.31.0-SNAPSHOT</pmdVersion>
     <slf4jVersion>1.7.36</slf4jVersion>
     <doxiaVersion>2.2.0</doxiaVersion>
     <sitePluginVersion>${version.maven-site-plugin}</sitePluginVersion>

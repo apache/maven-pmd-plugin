@@ -52,9 +52,12 @@ public abstract class AbstractPmdAnalysisMojo extends AbstractMojo {
     protected File targetDirectory;
 
     /**
-     * Set the output format type, in addition to the XML result file. Must be one of: "none", "csv", "xml", "txt"
-     * or the full class name of the PMD renderer to use. See the net.sourceforge.pmd.renderers package javadoc for
-     * available renderers. XML is produced in any case.
+     * Set the output format type, in addition to the XML result file. Must be one of: "none", "csv", "xml", "txt",
+     * "sarif" or the full class name of the PMD renderer to use. See the net.sourceforge.pmd.renderers package javadoc
+     * for available renderers. XML is produced in any case.
+     * <p>
+     * The format "sarif" creates the files <code>pmd.sarif.json</code> and <code>cpd.sarif.json</code>. They are
+     * always encoded in UTF-8, regardless of the configured output encoding. CPD needs at least PMD 7.31.0 for it.
      * <p>
      * Note: The format "html" is not supported by this goal. The HTML report is only created by the report goals.
      *

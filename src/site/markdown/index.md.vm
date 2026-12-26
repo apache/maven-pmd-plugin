@@ -52,11 +52,11 @@ Goals Overview
 
 This plugin has the following goals:
 
-- [pmd:pmd](./pmd-mojo.html) creates a PMD site report based on the rulesets and configuration set in the plugin. It can also generate a pmd output file aside from the site report in any of the following formats: xml, csv or txt.
-- [pmd:aggregate-pmd](./aggregate-pmd-mojo.html) creates a PMD site report in an **aggregator** project based on the rulesets and configuration set in the plugin. It can also generate a pmd output file aside from the site report in any of the following formats: xml, csv or txt.
+- [pmd:pmd](./pmd-mojo.html) creates a PMD site report based on the rulesets and configuration set in the plugin. It can also generate a pmd output file aside from the site report in any of the following formats: xml, csv, txt or sarif.
+- [pmd:aggregate-pmd](./aggregate-pmd-mojo.html) creates a PMD site report in an **aggregator** project based on the rulesets and configuration set in the plugin. It can also generate a pmd output file aside from the site report in any of the following formats: xml, csv, txt or sarif.
 - [pmd:aggregate-pmd-no-fork](./aggregate-pmd-no-fork-mojo.html) creates a PMD site report in an **aggregator** project without forking the `test-compile` phase again.
-- [pmd:cpd](./cpd-mojo.html) creates a report for PMD's Copy/Paste Detector (CPD) tool. It can also generate a cpd results file in any of these formats: xml, csv or txt.
-- [pmd:aggregate-cpd](./aggregate-cpd-mojo.html) creates a report for PMD's Copy/Paste Detector (CPD) tool in an **aggregator** project. It can also generate a cpd results file in any of these formats: xml, csv or txt.
+- [pmd:cpd](./cpd-mojo.html) creates a report for PMD's Copy/Paste Detector (CPD) tool. It can also generate a cpd results file in any of these formats: xml, csv, txt or sarif.
+- [pmd:aggregate-cpd](./aggregate-cpd-mojo.html) creates a report for PMD's Copy/Paste Detector (CPD) tool in an **aggregator** project. It can also generate a cpd results file in any of these formats: xml, csv, txt or sarif.
 - [pmd:check](./check-mojo.html) executes PMD and fails the build if there were any PMD violations in the source code. The XML result file `pmd.xml` is always created, but no HTML report.
 - [pmd:aggregate-pmd-check](./aggregate-pmd-check-mojo.html) executes PMD in an **aggregator** project and fails the build if there were any PMD violations in the source code. The XML result file `pmd.xml` is always created, but no HTML report. This goal forks the `test-compile` phase prior to executing itself.
 - [pmd:cpd-check](./cpd-check-mojo.html) executes CPD and fails the build if there were any CPD violations in the source code. The XML result file `cpd.xml` is always created, but no HTML report.

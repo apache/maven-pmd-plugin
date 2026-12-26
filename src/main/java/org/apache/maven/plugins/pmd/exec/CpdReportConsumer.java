@@ -24,6 +24,7 @@ import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.charset.IllegalCharsetNameException;
+import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnsupportedCharsetException;
 import java.nio.file.Files;
 import java.util.function.Consumer;
@@ -72,7 +73,8 @@ class CpdReportConsumer implements Consumer<CPDReport> {
     }
 
     private void writeXmlReport(CPDReport cpd) throws IOException {
-        File targetFile = writeReport(cpd, new XMLRenderer(request.getOutputEncoding()), "xml");
+        File targetFile =
+                writeReport(cpd, new XMLRenderer(request.getOutputEncoding()), "xml", request.getOutputEncoding());
         if (request.isIncludeXmlInReports()) {
             File outputDirectory = new File(request.getReportOutputDirectory());
             if (!outputDirectory.exists() && !outputDirectory.mkdirs()) {
@@ -84,10 +86,16 @@ class CpdReportConsumer implements Consumer<CPDReport> {
 
     private void writeFormattedReport(CPDReport cpd) throws IOException, MavenReportException {
         CPDReportRenderer renderer = CpdExecutor.createRenderer(request.getFormat(), request.getOutputEncoding());
-        writeReport(cpd, renderer, request.getFormat());
+        if ("sarif".equals(request.getFormat())) {
+            // same file extension as used by PMD; SARIF files must always be encoded in UTF-8
+            writeReport(cpd, renderer, "sarif.json", StandardCharsets.UTF_8.name());
+        } else {
+            writeReport(cpd, renderer, request.getFormat(), request.getOutputEncoding());
+        }
     }
 
-    private File writeReport(CPDReport cpd, CPDReportRenderer renderer, String extension) throws IOException {
+    private File writeReport(CPDReport cpd, CPDReportRenderer renderer, String extension, String encoding)
+            throws IOException {
         if (renderer == null) {
             return null;
         }
@@ -98,8 +106,7 @@ class CpdReportConsumer implements Consumer<CPDReport> {
         }
 
         File targetFile = new File(targetDir, "cpd." + extension);
-        try (Writer writer =
-                Files.newBufferedWriter(targetFile.toPath(), Charset.forName(request.getOutputEncoding()))) {
+        try (Writer writer = Files.newBufferedWriter(targetFile.toPath(), Charset.forName(encoding))) {
             renderer.render(cpd.filterMatches(filterMatches()), writer);
             return targetFile;
         } catch (UnsupportedCharsetException | IllegalCharsetNameException ex) {

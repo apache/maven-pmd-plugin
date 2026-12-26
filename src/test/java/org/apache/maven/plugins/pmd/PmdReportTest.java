@@ -29,6 +29,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import net.sourceforge.pmd.renderers.Renderer;
@@ -51,6 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -266,9 +269,9 @@ public class PmdReportTest {
                         .withHeader("Content-Type", "text/xml")
                         .withBody(sonarRuleset)));
 
-        URL url = getClass().getClassLoader().getResource("category/java/bestpractices.xml");
-        URL url2 = getClass().getClassLoader().getResource("category/java/codestyle.xml");
-        URL url3 = getClass().getClassLoader().getResource("category/java/errorprone.xml");
+        URL url = getClass().getClassLoader().getResource("META-INF/pmd/category/java/bestpractices.xml");
+        URL url2 = getClass().getClassLoader().getResource("META-INF/pmd/category/java/codestyle.xml");
+        URL url3 = getClass().getClassLoader().getResource("META-INF/pmd/category/java/errorprone.xml");
         mojo.setRulesets(new String[] {url.toString(), url2.toString(), url3.toString(), sonarExportRulesetUrl});
 
         mojo.execute();
@@ -368,6 +371,37 @@ public class PmdReportTest {
     }
 
     /**
+     * GH-712: the SARIF report is always written in UTF-8, regardless of the output encoding.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "pmd", pom = "default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @MojoParameter(name = "format", value = "sarif")
+    @MojoParameter(name = "outputEncoding", value = "UTF-16")
+    @Test
+    public void testSarifFormat(PmdReport mojo) throws Exception {
+        Path targetDir = Paths.get(getBasedir(), "target/test/unit/default-configuration/target");
+        Path sarifFile = targetDir.resolve("pmd.sarif.json");
+        FileUtils.deleteQuietly(sarifFile.toFile());
+
+        mojo.execute();
+
+        // the xml report is still created, using the configured output encoding
+        assertTrue(
+                readFile(targetDir.resolve("pmd.xml"), StandardCharsets.UTF_16).contains("</pmd>"));
+
+        JsonNode sarif = new ObjectMapper().readTree(readFile(sarifFile, StandardCharsets.UTF_8));
+        assertEquals("2.1.0", sarif.path("version").asText());
+        JsonNode run = sarif.path("runs").path(0);
+        assertEquals("PMD", run.path("tool").path("driver").path("name").asText());
+        assertFalse(run.path("results").isEmpty());
+        for (JsonNode result : run.path("results")) {
+            JsonNode location = result.path("locations").path(0).path("physicalLocation");
+            assertTrue(location.path("artifactLocation").path("uri").asText().endsWith(".java"));
+        }
+    }
+
+    /**
      * Verify skip parameter
      *
      * @throws Exception
@@ -435,6 +469,39 @@ public class PmdReportTest {
         // no sections files or violations by priority
         assertFalse(str.contains("Files</h2>"));
         assertFalse(str.contains("Violations By Priority</h2>"));
+    }
+
+    /**
+     * Since PMD 7.31.0, the built-in rulesets are located in META-INF/pmd/, but still referenced without this prefix.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "pmd", pom = "default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @Test
+    public void testBuiltInRulesetLocation(PmdReport mojo) throws Exception {
+        mojo.setRulesets(new String[] {
+            "category/java/built-in-location.xml",
+            "/category/java/built-in-location.xml",
+            "category/java/built-in-location.xml/UnusedPrivateField"
+        });
+
+        mojo.execute();
+
+        Path rulesets = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets");
+        assertTrue(Files.exists(rulesets.resolve("001-built-in-location.xml")));
+        assertTrue(Files.exists(rulesets.resolve("002-built-in-location.xml")));
+        assertTrue(Files.exists(rulesets.resolve("003-built-in-location.xml")));
+    }
+
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "pmd", pom = "default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @Test
+    public void testUnknownRulesetIsReportedAsConfigured(PmdReport mojo) {
+        mojo.setRulesets(new String[] {"category/java/does-not-exist.xml"});
+
+        MojoExecutionException e = assertThrows(MojoExecutionException.class, mojo::execute);
+        assertTrue(e.getCause().getMessage().contains("'category/java/does-not-exist.xml'"), e.getCause()::getMessage);
     }
 
     @Basedir("/unit/invalid-format")

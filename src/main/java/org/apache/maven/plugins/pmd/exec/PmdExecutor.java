@@ -30,6 +30,7 @@ import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.charset.IllegalCharsetNameException;
+import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnsupportedCharsetException;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ import net.sourceforge.pmd.lang.rule.RulePriority;
 import net.sourceforge.pmd.renderers.CSVRenderer;
 import net.sourceforge.pmd.renderers.HTMLRenderer;
 import net.sourceforge.pmd.renderers.Renderer;
+import net.sourceforge.pmd.renderers.SarifRenderer;
 import net.sourceforge.pmd.renderers.TextRenderer;
 import net.sourceforge.pmd.renderers.XMLRenderer;
 import net.sourceforge.pmd.reporting.Report;
@@ -328,8 +330,10 @@ public class PmdExecutor extends Executor {
 
         String extension = renderer.defaultFileExtension();
         File targetFile = new File(targetDir, "pmd." + extension);
-        try (Writer writer =
-                Files.newBufferedWriter(targetFile.toPath(), Charset.forName(request.getOutputEncoding()))) {
+        // SARIF files must always be encoded in UTF-8
+        String encoding =
+                renderer instanceof SarifRenderer ? StandardCharsets.UTF_8.name() : request.getOutputEncoding();
+        try (Writer writer = Files.newBufferedWriter(targetFile.toPath(), Charset.forName(encoding))) {
             renderer.setWriter(writer);
             renderer.start();
             if (report != null) {
@@ -368,6 +372,8 @@ public class PmdExecutor extends Executor {
             result = new TextRenderer();
         } else if ("csv".equals(format)) {
             result = new CSVRenderer();
+        } else if ("sarif".equals(format)) {
+            result = new SarifRenderer();
         } else if ("html".equals(format)) {
             result = new HTMLRenderer();
         } else if (!"".equals(format) && !"none".equals(format)) {
