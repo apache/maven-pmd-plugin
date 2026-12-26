@@ -29,7 +29,8 @@ import org.codehaus.plexus.i18n.I18N;
 
 /**
  * Creates a PMD site report in an <b>aggregator</b> project based on the rulesets and configuration set in the plugin.
- * It can also generate a pmd output file aside from the site report in any of the following formats: xml, csv or txt.
+ * It can also generate a pmd output file aside from the site report in any of the following formats:
+ * xml, csv, txt or sarif.
  *
  * @since 3.15.0
  */

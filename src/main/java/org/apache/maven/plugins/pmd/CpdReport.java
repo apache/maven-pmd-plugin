@@ -36,7 +36,7 @@ import org.codehaus.plexus.i18n.I18N;
 
 /**
  * Creates a report for PMD's Copy/Paste Detector (CPD) tool.
- * It can also generate a cpd results file in any of these formats: xml, csv or txt.
+ * It can also generate a cpd results file in any of these formats: xml, csv, txt or sarif.
  * The XML result file {@code cpd.xml} is always created.
  * <p>
  * This goal is intended for site generation. To analyze the code during the build without creating
