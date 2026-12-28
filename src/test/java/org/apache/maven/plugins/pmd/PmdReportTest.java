@@ -267,9 +267,9 @@ public class PmdReportTest {
                         .withHeader("Content-Type", "text/xml")
                         .withBody(sonarRuleset)));
 
-        URL url = getClass().getClassLoader().getResource("category/java/bestpractices.xml");
-        URL url2 = getClass().getClassLoader().getResource("category/java/codestyle.xml");
-        URL url3 = getClass().getClassLoader().getResource("category/java/errorprone.xml");
+        URL url = getClass().getClassLoader().getResource("META-INF/pmd/category/java/bestpractices.xml");
+        URL url2 = getClass().getClassLoader().getResource("META-INF/pmd/category/java/codestyle.xml");
+        URL url3 = getClass().getClassLoader().getResource("META-INF/pmd/category/java/errorprone.xml");
         mojo.setRulesets(new String[] {url.toString(), url2.toString(), url3.toString(), sonarExportRulesetUrl});
 
         mojo.execute();
