@@ -62,6 +62,12 @@ public class PmdRequestSupport {
     private static final Logger LOG = LoggerFactory.getLogger(PmdRequestSupport.class);
 
     /**
+     * Since PMD 7.31.0, the built-in rulesets are located below this path on the classpath,
+     * but they are still referenced without it, e.g. {@code category/java/bestpractices.xml}.
+     */
+    private static final String PMD_RESOURCE_PREFIX = "META-INF/pmd/";
+
+    /**
      * Used to locate configured rulesets. The rulesets could be on the plugin
      * classpath or in the local project file system.
      */
@@ -116,7 +122,7 @@ public class PmdRequestSupport {
                 LOG.debug("Preparing ruleset: {}", set);
                 String ruleName = determineRuleName(set);
                 String rulesetFilename = determineRulesetFilename(set, ruleName);
-                File ruleset = locator.getResourceAsFile(
+                File ruleset = getRulesetAsFile(
                         rulesetFilename, getLocationTemp(ruleName == null ? set : rulesetFilename, idx + 1));
                 if (null == ruleset) {
                     throw new MavenReportException("Could not resolve " + set);
@@ -128,6 +134,24 @@ public class PmdRequestSupport {
             throw new MavenReportException(e.getMessage(), e);
         }
         return Arrays.asList(sets);
+    }
+
+    /**
+     * Locates the ruleset under the given name first and then, like PMD does, below {@link #PMD_RESOURCE_PREFIX}.
+     */
+    private File getRulesetAsFile(String name, String outputFile)
+            throws ResourceNotFoundException, FileResourceCreationException {
+        try {
+            return locator.getResourceAsFile(name, outputFile);
+        } catch (ResourceNotFoundException e) {
+            String builtInName = PMD_RESOURCE_PREFIX + (name.startsWith("/") ? name.substring(1) : name);
+            try {
+                return locator.getResourceAsFile(builtInName, outputFile);
+            } catch (ResourceNotFoundException ignored) {
+                // report the name as configured by the user
+                throw e;
+            }
+        }
     }
 
     /**

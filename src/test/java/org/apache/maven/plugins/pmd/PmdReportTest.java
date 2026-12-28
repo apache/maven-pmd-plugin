@@ -51,6 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -435,6 +436,39 @@ public class PmdReportTest {
         // no sections files or violations by priority
         assertFalse(str.contains("Files</h2>"));
         assertFalse(str.contains("Violations By Priority</h2>"));
+    }
+
+    /**
+     * Since PMD 7.31.0, the built-in rulesets are located in META-INF/pmd/, but still referenced without this prefix.
+     */
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "pmd", pom = "default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @Test
+    public void testBuiltInRulesetLocation(PmdReport mojo) throws Exception {
+        mojo.setRulesets(new String[] {
+            "category/java/built-in-location.xml",
+            "/category/java/built-in-location.xml",
+            "category/java/built-in-location.xml/UnusedPrivateField"
+        });
+
+        mojo.execute();
+
+        Path rulesets = Paths.get(getBasedir(), "target/test/unit/default-configuration/target/pmd/rulesets");
+        assertTrue(Files.exists(rulesets.resolve("001-built-in-location.xml")));
+        assertTrue(Files.exists(rulesets.resolve("002-built-in-location.xml")));
+        assertTrue(Files.exists(rulesets.resolve("003-built-in-location.xml")));
+    }
+
+    @Basedir("/unit/default-configuration")
+    @InjectMojo(goal = "pmd", pom = "default-configuration-plugin-config.xml")
+    @MojoParameter(name = "siteDirectory", value = "src/site")
+    @Test
+    public void testUnknownRulesetIsReportedAsConfigured(PmdReport mojo) {
+        mojo.setRulesets(new String[] {"category/java/does-not-exist.xml"});
+
+        MojoExecutionException e = assertThrows(MojoExecutionException.class, mojo::execute);
+        assertTrue(e.getCause().getMessage().contains("'category/java/does-not-exist.xml'"), e.getCause()::getMessage);
     }
 
     @Basedir("/unit/invalid-format")
