@@ -220,6 +220,10 @@ public class PmdExecutor {
         Report report = null;
 
         try (PmdAnalysis pmdAnalysis = PmdAnalysis.create(pmdConfiguration)) {
+            // PMD only logs an error for a ruleset it cannot load, and continues without that ruleset
+            if (pmdConfiguration.getReporter().numErrors() > 0) {
+                throw new MavenReportException("The ruleset could not be loaded, see the errors above");
+            }
             for (File file : files) {
                 pmdAnalysis.files().addFile(file.toPath());
             }
@@ -227,6 +231,8 @@ public class PmdExecutor {
             report = pmdAnalysis.performAnalysisAndCollectReport();
             LOG.debug(
                     "PMD finished. Found {} violations.", report.getViolations().size());
+        } catch (MavenReportException e) {
+            throw e;
         } catch (Exception e) {
             String message = "Failure executing PMD: " + e.getLocalizedMessage();
             if (!request.isSkipPmdError()) {
