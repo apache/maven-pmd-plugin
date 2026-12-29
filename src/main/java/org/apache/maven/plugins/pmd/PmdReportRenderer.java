@@ -400,7 +400,7 @@ public class PmdReportRenderer extends AbstractMavenReportRenderer {
         sink.tableCell();
         sink.text(error.getMsg());
         sink.verbatim(null);
-        sink.rawText(error.getDetail());
+        sink.text(error.getDetail());
         sink.verbatim_();
         sink.tableCell_();
         sink.tableRow_();
