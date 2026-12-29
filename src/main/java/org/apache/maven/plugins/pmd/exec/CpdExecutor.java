@@ -27,6 +27,7 @@ import net.sourceforge.pmd.cpd.CPDConfiguration;
 import net.sourceforge.pmd.cpd.CPDReportRenderer;
 import net.sourceforge.pmd.cpd.CSVRenderer;
 import net.sourceforge.pmd.cpd.CpdAnalysis;
+import net.sourceforge.pmd.cpd.SarifRenderer;
 import net.sourceforge.pmd.cpd.SimpleRenderer;
 import net.sourceforge.pmd.cpd.XMLRenderer;
 import net.sourceforge.pmd.lang.Language;
@@ -114,6 +115,8 @@ public class CpdExecutor {
             renderer = new CSVRenderer();
         } else if ("txt".equals(format)) {
             renderer = new SimpleRenderer();
+        } else if ("sarif".equals(format)) {
+            renderer = new SarifRenderer();
         } else if (!"".equals(format) && !"none".equals(format)) {
             try {
                 renderer = (CPDReportRenderer)

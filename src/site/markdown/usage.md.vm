@@ -83,6 +83,15 @@ because of violations. These files can be consumed by other tools. No HTML repor
 
 If you only need the XML result files and don't want the build to fail, set `failOnViolation` to `false`.
 
+To additionally create the results in the [SARIF](https://sarifweb.azurewebsites.net/) format, e.g. for code scanning
+platforms, set `format` to `sarif`. This creates the files `target/pmd.sarif.json` and `target/cpd.sarif.json`:
+
+```xml
+<configuration>
+  <format>sarif</format>
+</configuration>
+```
+
 **Note:** Before version 3.29.0, the check goals forked the report goals and thereby also created the HTML reports.
 
 Configure PMD and CPD on plugin level (in `<build><plugins>` or `<build><pluginManagement>`), if the same
