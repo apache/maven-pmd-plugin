@@ -107,6 +107,7 @@ public class ExcludeDuplicationsFromFile implements ExcludeFromFile<Duplication>
         try (Stream<String> lines = Files.lines(Paths.get(excludeFromFailureFile))) {
             exclusionList.addAll(lines.filter(line -> !line.startsWith("#"))
                     .map(this::createSetFromExclusionLine)
+                    .filter(group -> !group.isEmpty())
                     .collect(Collectors.toList()));
         } catch (final IOException e) {
             throw new MojoExecutionException("Cannot load file " + excludeFromFailureFile, e);
@@ -116,7 +117,11 @@ public class ExcludeDuplicationsFromFile implements ExcludeFromFile<Duplication>
     private Set<String> createSetFromExclusionLine(final String line) {
         final Set<String> result = new HashSet<>();
         for (final String className : line.split(",")) {
-            result.add(className.trim());
+            String trimmed = className.trim();
+            // an empty name would match every file
+            if (!trimmed.isEmpty()) {
+                result.add(trimmed);
+            }
         }
         return result;
     }
