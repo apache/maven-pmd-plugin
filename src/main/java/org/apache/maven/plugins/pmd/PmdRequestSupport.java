@@ -36,6 +36,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import net.sourceforge.pmd.lang.rule.RuleSetLoadException;
+import net.sourceforge.pmd.lang.rule.RuleSetLoader;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugins.pmd.exec.PmdServiceExecutor;
 import org.apache.maven.project.MavenProject;
@@ -99,7 +101,7 @@ public class PmdRequestSupport {
      * @param rulesets the configured rulesets
      * @param rulesetsTargetDirectory the directory, into which the rulesets are copied
      * @return list of absolute file paths of ruleset files
-     * @throws MavenReportException if a ruleset could not be found
+     * @throws MavenReportException if a ruleset or a referenced single rule could not be found
      */
     public List<String> resolveRulesets(
             MavenProject project, MavenSession session, String[] rulesets, File rulesetsTargetDirectory)
@@ -129,11 +131,32 @@ public class PmdRequestSupport {
                 }
                 // keep the reference to the single rule, e.g. /path/to/001-codestyle.xml/UnnecessaryImport
                 sets[idx] = ruleName == null ? ruleset.getAbsolutePath() : ruleset.getAbsolutePath() + '/' + ruleName;
+                if (ruleName != null) {
+                    checkRuleExists(sets[idx], set);
+                }
             }
         } catch (ResourceNotFoundException | FileResourceCreationException e) {
             throw new MavenReportException(e.getMessage(), e);
         }
         return Arrays.asList(sets);
+    }
+
+    /**
+     * PMD only logs a warning for a reference to a single rule that does not match any rule.
+     */
+    private static void checkRuleExists(String resolvedReference, String configuredReference)
+            throws MavenReportException {
+        try {
+            if (new RuleSetLoader()
+                    .loadFromResource(resolvedReference)
+                    .getRules()
+                    .isEmpty()) {
+                throw new MavenReportException(
+                        "No rule found for " + configuredReference + ", the rule name is misspelled or deprecated");
+            }
+        } catch (RuleSetLoadException e) {
+            throw new MavenReportException("Could not load the rule " + configuredReference, e);
+        }
     }
 
     /**
