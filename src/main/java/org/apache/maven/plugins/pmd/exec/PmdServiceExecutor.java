@@ -30,8 +30,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Collections;
+import java.util.List;
 
 import net.sourceforge.pmd.PMDVersion;
+import net.sourceforge.pmd.lang.rule.RuleSetLoadException;
+import net.sourceforge.pmd.lang.rule.RuleSetLoader;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.reporting.MavenReportException;
 import org.apache.maven.toolchain.ToolchainManager;
@@ -57,7 +60,9 @@ public class PmdServiceExecutor extends ServiceExecutor {
 
     public PmdResult execute(PmdRequest request) throws MavenReportException {
         if (request.getFiles().isEmpty()) {
-            // When there are no files found to process, we do not need to execute PMD
+            // When there are no files found to process, we do not need to execute PMD,
+            // but an invalid ruleset must still fail the build
+            checkRulesets(request.getRulesets());
             LOG.info("No files found to process. Skipping PMD execution.");
             return createEmptyPmdResult(request);
         }
@@ -72,6 +77,14 @@ public class PmdServiceExecutor extends ServiceExecutor {
             return executor.run();
         } finally {
             Thread.currentThread().setContextClassLoader(origLoader);
+        }
+    }
+
+    private static void checkRulesets(List<String> rulesets) throws MavenReportException {
+        try {
+            new RuleSetLoader().loadFromResources(rulesets);
+        } catch (RuleSetLoadException e) {
+            throw new MavenReportException("The ruleset could not be loaded", e);
         }
     }
 
