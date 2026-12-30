@@ -85,6 +85,7 @@ under the License.
     <pmdVersion>7.31.0</pmdVersion>
     <slf4jVersion>1.7.36</slf4jVersion>
     <doxiaVersion>2.2.0</doxiaVersion>
+    <version.maven-invoker-plugin>3.11.0</version.maven-invoker-plugin>
     <sitePluginVersion>${version.maven-site-plugin}</sitePluginVersion>
     <project.build.outputTimestamp>2026-12-29T09:51:17Z</project.build.outputTimestamp>
     <!-- each IT forks its own Maven; override with -Dinvoker.parallelThreads=N -->
@@ -452,7 +453,6 @@ under the License.
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-invoker-plugin</artifactId>
-            <version>3.11.0</version>
             <configuration>
               <debug>false</debug>
               <showErrors>true</showErrors>
