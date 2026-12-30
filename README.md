@@ -57,3 +57,5 @@ Open an issue to discuss larger changes first, then send a pull request from a f
 (a unit test or an integration test under `src/it`) and run `mvn -Prun-its verify` before you push.
 See [Contributing to Apache Maven](https://maven.apache.org/guides/development/guide-helping.html) and the
 [developer mailing list](https://maven.apache.org/mailing-lists.html).
+
+See [AGENTS.md](AGENTS.md) for project-specific regression checks.
